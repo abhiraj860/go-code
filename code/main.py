@@ -1,25 +1,19 @@
-import threading
+import copy
 
-class Singleton:
-    _instance = None
-    _lock = threading.Lock()
-    
-    def __new__(cls):
-        if cls._instance is None:
-            with cls._lock:
-                if cls._instance is None:
-                    cls._instance = super().__new__(cls)
-                    cls._instance._initialised = False
-        return cls._instance
-    
-    def __init__(self):
-        if self._initialised:
-            return 
-        self._initialised = True
-        self.booking = {}
+class Product:
+    def __init__(self, name):
+        self.name = name
+        self.tags = []
         
-s1 = Singleton()
-s1.booking["b1"] = "Hello there"
-s2 = Singleton()
-print(s1 is s2)
-print(s2.booking)
+    def copy(self):
+        return copy.deepcopy(self)
+    
+    
+p1 = Product("Abhiraj")
+p1.tags.append("X")
+p2 = p1.copy()
+p2.tags.append("Y")
+print(p1.tags, p2.tags)
+p3 = p2.copy()
+p3.tags.append("Abhiraj")
+print(p3.tags)
