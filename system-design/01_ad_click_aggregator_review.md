@@ -1,15 +1,6 @@
 # Ad Click Aggregator - Review
 
-## Key Takeaways to Remember
-
-- **Kafka between capture and aggregation** decouples ingestion, absorbs spikes without loss, allows multiple consumers.
-- **Dedup atomically with Redis `SET NX EX`**, backed by a Click DB unique constraint on (userId, adId).
-- **Hot ads: salt keys (adId:suffix) + two-stage Flink aggregation**, re-keying by adId to merge shards.
-- **Checkpointing ≠ watermarks**: checkpoints recover state; watermarks decide when windows close.
-- **Lambda architecture**: Flink fast/approximate, Spark from S3 authoritative; reconcile overwrites Flink counts.
-- **Pre-aggregate minute/hour/day tables** and stitch boundaries greedily for fast arbitrary-range queries (~500ms target).
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -32,6 +23,8 @@
 
 6. Where do actions or produced results belong if not entities?  
    In the API layer or the output section of the design.
+
+> **Key takeaway:** Target ~500ms query latency because advertisers expect near-instant reports; entities are nouns you would store in a table, while actions and outputs belong in the API or output sections.
 
 ### System Interface
 
@@ -64,6 +57,8 @@
 15. Why put Kafka between click capture and aggregation?  
     Decouples ingestion from processing, absorbs spikes without loss, allows multiple independent consumers.
 
+> **Key takeaway:** Clicks in, aggregated metrics out (ad serving and redirects are outside the boundary); validate and dedupe (Redis set) plus fraud checks before storage, with Kafka decoupling capture from aggregation.
+
 ### High Level Design
 
 16. Batch job runs every 5 minutes, reporting needs 1-minute granularity - what happens?  
@@ -79,6 +74,8 @@
     placement_id or impression_id.
 
 ### Deep Dives
+
+> **Key takeaway:** Batch interval must be no longer than the freshness window or you must switch to streaming; store placement or impression ids so each click is tied to where the ad was shown.
 
 20. After salting a hot key in Flink (ad_123_1, ad_123_2), what must you do?  
     Strip suffix, re-key by original ad ID, tumbling-window sum shards per ad per minute.
@@ -101,6 +98,8 @@
 26. In the lambda architecture, what is the source of truth?  
     Kafka events archived to S3.
 
+> **Key takeaway:** Salted hot keys need a second re-keyed aggregation step (checkpointing only gives crash recovery); watermarks and allowed lateness bound out-of-order events, later ones go to a side output, and Kafka archived to S3 is the source of truth.
+
 27. Flink vs Spark roles in the lambda architecture?  
     Flink reads Kafka for fast, approximate real-time view; Spark reads S3 for accurate batch view.
 
@@ -122,6 +121,8 @@
 33. What happens after a successful Click DB insert?  
     Backfill Redis so future clicks from that user never hit the database.
 
+> **Key takeaway:** Lambda: Flink for fast approximate views, Spark for accurate batch that overwrites them; Redis dedup keys need a TTL, with a DB unique constraint on (userId, adId) catching races and Redis backfilled after insert.
+
 ## My Answers
 
 ### High Level Design
@@ -139,6 +140,8 @@
     Pulls data from the database, crunches numbers, prepares aggregated data for advertisers.
 
 ### Deep Dives
+
+> **Key takeaway:** Simple design: Ad Placement Service picks ads, Click Processor redirects server-side so clicks can't be skipped, clicks store eventId/adId/userId/timestamp, and an Analytics Service aggregates for advertisers.
 
 38. How do you handle 100k clicks/sec without dropping any?  
     Add Kafka plus a worker pool between click processor and analytics database.
@@ -170,6 +173,8 @@
 47. Why not salt every ad?  
     Ads below threshold use plain adId partitioning to avoid unnecessary complexity.
 
+> **Key takeaway:** For 100k clicks/sec put Kafka (partitioned by adId) and batching workers in front of the DB and scale by adding partitions; handle hot ads by salting adId:suffix only for ads flagged hot by a monitoring registry.
+
 48. What does stage one of the two-stage Flink aggregation do?  
     Aggregates clicks per salted shard over short windows (e.g., 1-second tumbling).
 
@@ -199,6 +204,8 @@
 
 57. What does NX mean?  
     Only set if the key does not exist.
+
+> **Key takeaway:** Two-stage Flink aggregation (per salted shard, then per adId) with a salt range adjusted from lag metrics and backpressure absorbing viral spikes; dedupe logged-in clicks with atomic SET NX EX, never GET-then-SET.
 
 58. Why does SET NX guarantee only one winner?  
     Redis serializes operations through its single-threaded event loop.
@@ -230,6 +237,8 @@
 67. What pre-aggregated tables are maintained?  
     clicks_by_minute, clicks_by_hour, clicks_by_day, indexed by adId and window start.
 
+> **Key takeaway:** SET NX wins because Redis is single-threaded; if Redis is down fall back to Kafka plus downstream Flink dedup with the DB unique constraint as the last net; precompute minute/hour/day tables in a separate metrics DB for fast large-range queries.
+
 68. How is a "last 10 days from 14:37" query decomposed?  
     Minutes for 14:00–14:37, hours for 00:00–14:00, days for prior 9 days.
 
@@ -259,6 +268,8 @@
 
 77. How are hot write partitions mitigated?  
     Append random suffix to popular adIds ('adId:1'…'adId:10'), spreading across ten partitions.
+
+> **Key takeaway:** Answer long ranges by greedily combining non-overlapping day, hour and minute rows in parallel, roll up on watermark completion, cache by canonical range, and spread hot write partitions with suffixes.
 
 78. What structure do stage-one partial aggregates have?  
     {adId, suffix, minute_start, partial_count}.
@@ -290,6 +301,8 @@
 87. What allowed-lateness setting is used for late events? (conflict)  
     Takeaways: e.g. 30 seconds; My Answers: 5–10s watermark buffer plus allowedLateness 2 minutes.
 
+> **Key takeaway:** Stage two fires only when all upstream watermarks pass, state checkpoints to RocksDB, UPSERT by (adId, minute) prevents double counts, and exactly-once comes from offsets in checkpoints plus transactional sinks; Kinesis + Flink gives under-5s freshness.
+
 88. What happens to late events within allowed lateness?  
     Windows re-emit updated counts, flowing downstream as corrections.
 
@@ -313,3 +326,5 @@
 
 95. What view serves billing-grade accuracy?  
     A "finalized" view showing only Spark-confirmed data, with at least 24-hour latency.
+
+> **Key takeaway:** Late events within allowed lateness re-emit corrected counts with last_updated timestamps, later ones go to S3 for Spark; present a trust gradient (fresh Flink vs authoritative Spark) and a finalized view for billing.

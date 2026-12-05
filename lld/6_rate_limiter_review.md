@@ -23,6 +23,8 @@
 7. Non-functional asks?  
    Low latency per check, small memory per key, correct under concurrency.
 
+> **Key takeaway:** Requirements: allow/reject per request from recent usage, swappable algorithms, configurable limits per client or endpoint, low latency, small memory per key, and correctness under concurrency.
+
 ## Classes
 
 8. Core classes?  
@@ -42,6 +44,8 @@
 
 13. Relationships?  
    RateLimiter has a RuleRegistry and many trackers keyed by (client, endpoint); each tracker made by one algorithm.
+
+> **Key takeaway:** RateLimiter holds an immutable RuleRegistry and per-(client, endpoint) UsageTrackers; the algorithm acts as a factory creating trackers.
 
 ## Public API
 
@@ -70,6 +74,8 @@
 
 21. Sliding window counter?  
    prev_count × overlap fraction + cur_count < limit. Near-exact, O(1) memory.
+
+> **Key takeaway:** Know each algorithm cold: fixed window, sliding log, token bucket (starts full, refill capped), leaky bucket (smooth output), and sliding window counter (near-exact, O(1) memory).
 
 ## Patterns and Principles
 
@@ -100,6 +106,8 @@
 28. When is a client's limiter created?  
    Once, on first call, under a lock.
 
+> **Key takeaway:** Strategy for the algorithm (OCP, DIP); flow is find rule, get-or-create tracker, tracker.allow under its own lock; per-client tiers create limiters lazily under a lock.
+
 ## Trade-offs and Failures
 
 29. Fixed window weakness?  
@@ -127,5 +135,7 @@
 
 36. How to test?  
    Inject now; hit limit+1 at same time; move time past window; boundary burst.
+
+> **Key takeaway:** Know trade-offs (fixed window boundary burst, sliding log memory, token allows bursts vs leaky smooths), sweep idle trackers, return 429 with Retry-After, use Redis INCR/Lua for distributed limits, and test with injected time.
 
 **Takeaway:** Per-key tracker with its own lock; know fixed, sliding, and token bucket.

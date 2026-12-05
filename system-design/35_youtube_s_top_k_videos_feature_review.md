@@ -1,15 +1,6 @@
 # YouTube's Top K Videos Feature - Review
 
-## Key Takeaways to Remember
-
-- **Clarify precise vs approximate counts first**-it changes the whole design.
-- **70B views/day ≈ 800k events/sec** → Kafka partitioned by videoId + Flink.
-- **Aggregate keys include the window** (videoId, windowType, windowStart).
-- **Precompute top-K into Redis** for tens-of-ms reads.
-- **Approximate: Count-Min Sketch + oversized min-heap** with a safety margin.
-- **Sliding windows need per-minute buckets**; late corrections cascade up all levels.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -32,6 +23,8 @@
 
 6. Why ViewEvent instead of a generic Views entity?  
    Per-view timestamps enable time-scoped counts and leaderboards.
+
+> **Key takeaway:** The key fork is precise vs approximate counts (counters vs probabilistic structures); 1-minute freshness rules out batch and points to Flink/Kafka Streams; 70B views/day ≈ 800k events/s needs Kafka in front; model per-view ViewEvents for time-scoped counts.
 
 ### API
 
@@ -58,6 +51,8 @@
 13. Why name a store 'aggregate view counts'?  
     Signals derived counters, not raw event logs.
 
+> **Key takeaway:** Use GET with noun paths, enumerate windows (hour, day, month, all) and cross-check params against requirements, key aggregates by (videoId, window, start), and weigh a sorted index at read vs precomputed top-K on write.
+
 ### Deep Dives
 
 14. What actually fans out work across Kafka consumers?  
@@ -83,6 +78,8 @@
 
 21. How must late-event corrections propagate?  
     As cascading deltas through hour, day, month, all-time.
+
+> **Key takeaway:** Kafka partitioning fans out work; Count-Min Sketch only estimates so pair it with an oversized min-heap and admission margin; exact sliding windows need per-minute buckets in Flink MapState; recover from checkpoints before Kafka replay; cascade late corrections through every window.
 
 ## My Answers
 
@@ -120,6 +117,8 @@
 31. Where do truly late events go?  
     Side output to late_events table; correction job every ~10 minutes.
 
+> **Key takeaway:** Scale ingestion with Kafka by videoId and Flink in-memory minute buckets flushed in batches into minute/hour/day tables via additive UPSERTs rolled up on watermarks; answer in-progress hours from minutes, allow ~5 min lateness and correct later events from a side output.
+
 32. How is double counting prevented?  
     Unique event_id checked in Redis-with-TTL or Bloom filter dedup store.
 
@@ -144,6 +143,8 @@
 39. Why hysteresis?  
     Prevents videos flapping in and out due to CMS noise.
 
+> **Key takeaway:** Dedupe by event_id in Redis or a Bloom filter with TTL beyond max lateness, keep raw events in S3 for audits, precompute top-K into Redis every minute, or approximate with a CMS (5×10,000) plus bounded heap and ~10% hysteresis to stop flapping.
+
 40. How are heap updates kept cheap?  
     Sample every Nth event or batch ~100ms; CMS updated every event.
 
@@ -164,3 +165,5 @@
 
 46. How is unbounded state prevented?  
     Flink state TTL, e.g., 24 hours untouched.
+
+> **Key takeaway:** Keep heap updates cheap by sampling or batching while updating the CMS every event; slide windows by adding the newest minute and subtracting the expired one using timers, checkpoint every ~30s to S3, and bound state with Flink TTL.

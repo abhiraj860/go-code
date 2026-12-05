@@ -1,14 +1,6 @@
 # Local Delivery Service - Gopuff - Review
 
-## Key Takeaways to Remember
-
-- **Availability reads eventual (~100ms); orders strongly consistent**.
-- **Re-check inventory at order time in one transaction**: check, decrement, insert.
-- **Resolve travel time per fulfillment center, not per item**.
-- **Geohash prefix cache keys** (6 chars ≈ 1km) so nearby users share entries.
-- **Read replicas + regional partitioning** protect the primary on cache misses.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -35,6 +27,8 @@
 7. Is Order Item a top-level entity early on?  
    No; it's an implementation detail.
 
+> **Key takeaway:** Availability reads are eventually consistent (~100ms) but order placement must be strongly consistent via a DB transaction or lock; entities are Catalog Item, Inventory, Fulfillment Center and Order (Order Item is a detail).
+
 ### API
 
 8. Why use query params for GET filtering?  
@@ -60,6 +54,8 @@
 14. Why no distributed locks needed?  
     Inventory and orders share one relational database.
 
+> **Key takeaway:** Use query params for GET filters and a body for POST orders; compute travel time per fulfillment center, re-check inventory at checkout, and do check-decrement-insert in one transaction, so no distributed locks are needed with a single DB.
+
 ### Deep Dives
 
 15. Why are raw lat/long bad cache keys?  
@@ -79,6 +75,8 @@
 
 20. Why partition the DB by region?  
     Chicago queries hit only the Chicago partition, not a global table.
+
+> **Key takeaway:** Cache by geohash prefix (6 chars is ~1km) instead of raw lat/long, send cache misses to read replicas, and partition the DB by region so queries stay local.
 
 ## My Answers
 
@@ -102,6 +100,8 @@
 26. What three steps run in the race-free order transaction?  
     Check availability at chosen locations, decrement counts, create Order record.
 
+> **Key takeaway:** Few, static fulfillment centers need no special index (PostGIS helps); a mapping service finds centers within one hour, and the race-free order transaction checks availability, decrements and creates the order.
+
 ### Deep Dives
 
 27. How is nearby-center lookup cached?  
@@ -112,3 +112,5 @@
 
 29. Trade-off of reading availability from replicas?  
     Lookups may be slightly stale, which is acceptable.
+
+> **Key takeaway:** Cache nearby-center lookups with geohash keys and long local TTLs since centers rarely change, accepting slightly stale availability from replicas.

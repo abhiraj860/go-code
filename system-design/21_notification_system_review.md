@@ -1,15 +1,6 @@
 # Notification System - Review
 
-## Key Takeaways to Remember
-
-- **At-least-once + consumer dedup** is the standard reliability trade-off.
-- **Transactional outbox**: exactly-once write + at-least-once publish + idempotent consume.
-- **Priority isolation needs separate queues AND worker pools** (and provider sub-accounts).
-- **Atomic claim with SET NX lease** before calling the provider; provider idempotency key as safety net.
-- **Per-provider circuit breakers and concurrency limits**.
-- **Suppress with reason, never silently drop**; ack only after storage write.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -35,6 +26,8 @@
 
 7. What does a Device entity store?  
    Push tokens/endpoint identifiers; one user can have many devices.
+
+> **Key takeaway:** Do the throughput math (1M in 5 min ≈ 3,300 rps); at-least-once delivery needs consumer dedup; separate NotificationIntent from deliveries, and model Templates and per-user Devices.
 
 ### API
 
@@ -78,6 +71,8 @@
 19. What goes wrong with shared worker capacity across providers?  
     One slow provider consumes all workers, blocking healthy providers.
 
+> **Key takeaway:** Derive identity from the token, schedule campaigns as async jobs, record suppressions with a reason, ack only after results are stored, give each priority queue its own worker pool, dedup in Redis plus provider idempotency keys, and apply circuit breakers and concurrency limits per provider.
+
 ## My Answers
 
 ### High Level Design
@@ -105,6 +100,8 @@
 
 27. What can critical notifications bypass?  
     Quiet hours, but not channel opt-outs.
+
+> **Key takeaway:** Use per-channel providers (Twilio, SendGrid, FCM), record per-notification status, trigger scheduled campaigns from a cron poller, store opt-outs and local quiet hours, and let critical messages bypass quiet hours but never opt-outs.
 
 ### Deep Dives
 
@@ -135,6 +132,8 @@
 36. How are OTPs kept within 5 seconds during promo surges?  
     Separate critical and promotional queues with separate worker pools.
 
+> **Key takeaway:** Persist PENDING and publish via a transactional outbox (relay with SKIP LOCKED or CDC), retry with backoff then DLQ; queues turn bursts and outages into backlog; publish is at-least-once with stable ids and idempotent consumers; separate critical and promo queues and pools for OTP SLAs.
+
 37. What remains shared after splitting pools?  
     Downstream provider rate limits.
 
@@ -162,6 +161,8 @@
 45. What is the main dedup cache failure mode?  
     Memory pressure evicting keys before TTL.
 
+> **Key takeaway:** Isolate providers with separate credentials or subaccounts, never share IPs between transactional and marketing email, reserve token-bucket headroom for critical traffic, adapt promo concurrency on 429s, and dedup at ingestion with type-scoped SET NX keys and type-based TTLs (watch eviction).
+
 46. Why do two workers race on dedup?  
     Check, call provider, write cache are three separate steps.
 
@@ -182,3 +183,5 @@
 
 52. Limitation of provider failover?  
     Backup must have capacity and support the same use case.
+
+> **Key takeaway:** Make the dedup claim atomic with SET NX EX lease (or Lua for complex conditions) sized at 2-3x p99 latency so losers ack and exit; isolate failing providers with breakers and failover, which only works if the backup has capacity.

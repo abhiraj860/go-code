@@ -1,15 +1,6 @@
 # Price Tracking Service - CamelCamelCamel - Review
 
-## Key Takeaways to Remember
-
-- **AP; <500ms history reads, <1h alert freshness**.
-- **Crowd-source prices via extension** with deviation checks and corroboration.
-- **Atomic upsert + unique constraint** to dedupe new products.
-- **Event-driven alerts (CDC → Kafka)**; cron breaks real-time guarantees.
-- **Index subscriptions by (product_id, threshold)** for fast lookup.
-- **Chart resolution by window** (hourly/daily/weekly) with time-bucket aggregation.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -35,6 +26,8 @@
 
 7. What is Subscription?  
    Join entity linking a User to a Product they monitor.
+
+> **Key takeaway:** Price tracking favors AP with under-500ms history reads and alerts within about an hour; at 500M products use a time-series or wide-column store; entities are User, Product, PriceRecord and Subscription (join entity).
 
 ### API
 
@@ -64,6 +57,8 @@
 15. How does the basic alert cron work?  
     Read subscriptions, fetch latest price, notify if price ≤ threshold.
 
+> **Key takeaway:** Use POST /subscriptions, paginate history with defaults, add notification_type for extensibility, crawl via fetch-parse-store driven by stale last_crawled_at with source_url stored, and baseline alerts with a cron comparing latest price to thresholds.
+
 ### Deep Dives
 
 16. How should client-reported prices be validated? (conflict)  
@@ -92,6 +87,8 @@
 
 24. Precomputed rollups vs on-the-fly aggregation? (conflict)  
     Takeaways: rollups cost storage and staleness; My Answers: TimescaleDB time_bucket, no precompute.
+
+> **Key takeaway:** Validate crowd-sourced prices against extreme deviations, replace check-then-insert with atomic upserts on unique keys, emit price-change events (CDC to Kafka) instead of cron for timely alerts, index subscriptions by product, and downsample long charts by window.
 
 ## My Answers
 
@@ -132,6 +129,8 @@
 35. What is the DB safety net?  
     Unique constraint on ASIN.
 
+> **Key takeaway:** Without an API, crawl but respect rate limits; a browser extension crowd-sources prices so crawlers focus on unviewed subscribed products; corroborate changes across ~3 users with Redis TTL keys and reputation scores, normalize URLs to ASIN, and dedupe discovery with SET NX plus a unique constraint.
+
 36. How are duplicate crawl jobs avoided?  
     SQS deduplication or Kafka compaction key on ASIN.
 
@@ -155,3 +154,5 @@
 
 43. What chart latency is claimed?  
     Under 200ms even for year-long histories.
+
+> **Key takeaway:** Dedupe crawl jobs by ASIN, find affected subscribers via a (product_id, threshold) index or Redis sorted set ZRANGEBYSCORE (DB stays source of truth), shard hot products' subscriber sets, and partition consumers by product range for sub-200ms charts.

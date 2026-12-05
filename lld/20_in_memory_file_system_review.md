@@ -26,6 +26,8 @@
 8. Out of scope?  
    Permissions, links, persistence to disk.
 
+> **Key takeaway:** Clarify a single-root tree, create/delete/rename/move for files and directories, read/write/append, absolute and relative paths, search, and size.
+
 ## Classes
 
 9. Core classes?  
@@ -45,6 +47,8 @@
 
 14. Relationships?  
    Directory has many Nodes (Files or Directories); Composite tree.
+
+> **Key takeaway:** Composite: File and Directory are both Node; a name lives only as the parent's map key, no parent pointers, paths normalized and walked from root.
 
 ## Public API
 
@@ -76,6 +80,8 @@
 
 23. Relative paths and ..?  
    cwd + path, then normalize: drop ., pop on .., never above root.
+
+> **Key takeaway:** mkdir creates parents, ls returns sorted names, size is computed recursively, mv is one key move refused into itself or onto an existing target, rm refuses root, and .. never goes above root.
 
 ## Patterns and Principles
 
@@ -118,5 +124,7 @@
 
 33. What to test?  
    mv into own child refused; size of nested dirs; .. at root.
+
+> **Key takeaway:** Composite + Strategy for search (LSP, OCP); mv normalizes and checks not-into-itself before moving the key; one tree lock is simplest, top-down path locking is finer; find returns sorted paths via criterion objects, permissions add owner/mode checks, cache sizes up the path if slow, and test mv into own child, nested sizes and .. at root.
 
 **Takeaway:** Composite nodes, name as parent key, computed size, no move into itself.

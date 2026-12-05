@@ -1,14 +1,6 @@
 # Video Streaming Platform - YouTube - Review
 
-## Key Takeaways to Remember
-
-- **AP for video; CDNs reduce latency**.
-- **Separate metadata (DB) from binaries (S3)**; upload via presigned URLs.
-- **Adaptive bitrate via manifest (HLS)**; adapt on throughput and buffer.
-- **Resumable uploads via S3 multipart upload ID + ETags**.
-- **Progress writes: batch, buffer, collapse to latest per (user, video)**.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -39,6 +31,8 @@
 
 8. What can a streaming endpoint return?  
    Raw bytes, an HLS .m3u8 manifest, or a CDN redirect.
+
+> **Key takeaway:** Video streaming favors AP with CDNs near users; anchor scale on upload volume and file size; split VideoMetadata (DB) from binaries (S3); use noun paths and presigned URLs for direct S3 uploads; stream via bytes, HLS manifests or CDN redirects.
 
 ### High Level Design
 
@@ -86,6 +80,8 @@
 22. Why can progress updates be collapsed?  
     Only the latest position per (userId, videoId) matters.
 
+> **Key takeaway:** Deliver in chunks so playback starts immediately, with HLS manifests listing segments per resolution; clients adapt bitrate from measured throughput and buffer; resume multipart uploads via upload id and ETags; store progress in a dedicated (userId, videoId, lastPosition) table, written periodically and collapsed to the latest.
+
 ## My Answers
 
 ### High Level Design
@@ -119,6 +115,8 @@
 31. Which S3 API lists already-received parts?  
     ListParts using the upload ID.
 
+> **Key takeaway:** Upload metadata then file via presigned URL; the basic full-download flow is inefficient, so split and transcode into multiple resolutions; step up when throughput and a 10-15s buffer allow, down below 5s (DASH/HLS); track chunks via an Upload Monitor and S3 ListParts.
+
 32. What happens on duplicate part upload?  
     S3 overwrites that part number; CompleteMultipartUpload uses the latest.
 
@@ -139,3 +137,5 @@
 
 38. How is position read on another device?  
     Redis first, then DynamoDB fallback.
+
+> **Key takeaway:** Duplicate parts simply overwrite, batch client progress on significant changes, buffer it in Redis with TTL and aggregate every 30-60s into DynamoDB partitioned by user (10-100x fewer writes), and read Redis first then DynamoDB.

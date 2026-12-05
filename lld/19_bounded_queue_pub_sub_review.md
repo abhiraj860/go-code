@@ -29,6 +29,8 @@
 9. Out of scope?  
    Persistence, network broker, partitions.
 
+> **Key takeaway:** Requirements: fixed-capacity blocking queue (producers wait when full, consumers when empty) with FIFO, optional timeouts and clean shutdown; pub-sub with topics, independent subscriber pace and per-topic order.
+
 ## Classes
 
 10. Core classes?  
@@ -51,6 +53,8 @@
 15. BoundedQueue and Broker API?  
    put/offer(item, timeout), take/poll(timeout), close(); publish(topic, msg), subscribe(topic, group), poll(topic, group, max_n).
 
+> **Key takeaway:** BoundedQueue = lock + not_full + not_empty conditions; Topic = append-only log + one offset per subscriber group; Broker owns topics.
+
 ## Methods
 
 16. offer when full?  
@@ -70,6 +74,8 @@
 
 21. trim?  
    Drops messages below slowest group's offset.
+
+> **Key takeaway:** offer returns false when full and poll None when empty; publish returns increasing offsets, subscribe starts at oldest kept offset, poll advances the offset, trim drops below the slowest group.
 
 ## Patterns and Principles
 
@@ -101,6 +107,8 @@
 29. Offsets handed out where?  
    Under the topic lock.
 
+> **Key takeaway:** Producer-Consumer vs log-based Pub-Sub (one consumer per item vs every subscriber); both are monitors: always wait in a while loop, prefer notify_all, hand out offsets under the topic lock, close lets consumers drain.
+
 ## Extensibility
 
 30. Extension: filtered groups-how?  
@@ -127,5 +135,7 @@
 
 36. How to test?  
    Threads with timeouts; assert no lost or duplicate items; close wakes waiters.
+
+> **Key takeaway:** Filtered groups still advance past scanned messages so trim works; moving offset on poll is at-most-once vs after ack for at-least-once; bound everything for back-pressure, never busy-wait, and test no loss or duplication.
 
 **Takeaway:** Monitor with while-wait; log per topic, offset per subscriber, trim to slowest.

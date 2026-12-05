@@ -1,15 +1,6 @@
 # Online Auction Platform - eBay - Review
 
-## Key Takeaways to Remember
-
-- **Auctions need strong consistency (CP) and durability**.
-- **OCC via single conditional UPDATE** (version and maxBid < newBid); 0 rows = reject/retry.
-- **Kafka for bid durability + idempotent bidId** with unique constraint.
-- **SSE + Redis pub/sub** for real-time bids (~200ms).
-- **Store every bid as a row** to preserve history.
-- **Shard by auctionId**; salting breaks the single-row max-bid update.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -30,6 +21,8 @@
 
 6. What does that latency imply?  
    Push mechanisms (WebSockets or SSE) over polling.
+
+> **Key takeaway:** Auctions need strong consistency (stale highest bid invalidates results) and durable bids via WAL or replication, with ~200ms real-time display that implies push (SSE/WebSockets).
 
 ### Core Entities
 
@@ -67,6 +60,8 @@
 16. What is the correct bid processing order?  
     Read current highest, compare, then write with accepted/rejected status.
 
+> **Key takeaway:** Separate Product from Auction, return the full auction with highest bid from one owner, use plural paths and JWT headers, put date filters on collections, start with polling for freshness, store every bid as a row with accepted/rejected status, and read-compare-write correctly.
+
 ### Deep Dives
 
 17. Why aren't two SELECTs with a write between safe?  
@@ -95,6 +90,8 @@
 
 25. How should hot auctions be handled? (conflict)  
     Takeaways: Kafka partition serialization plus in-memory maxBid; My Answers: initially "no need", later dedicated shards/replicas/cache.
+
+> **Key takeaway:** Two SELECTs around a write still race, so use an OCC UPDATE with version and maxBid < newBid; make Kafka redelivery safe with client bidIds under a unique constraint; scale SSE with Redis Pub/Sub on active auctions only; don't salt hot auctions since it breaks the single-row check.
 
 ## My Answers
 
@@ -132,6 +129,8 @@
 35. When is the Kafka offset committed?  
     Only after the DB transaction succeeds, using manual commits.
 
+> **Key takeaway:** Bidding Service validates an active, unexpired auction and atomically updates current_max_bid/version while inserting the bid (OCC over locks), with bounded retries then a serialized queue; Kafka persists bids first and offsets commit only after the DB transaction.
+
 36. What handles two consumers processing the same message during rebalance?  
     Unique bid_id constraint; violation treated as successful no-op.
 
@@ -156,6 +155,8 @@
 43. What is the shard key?  
     Auction ID, keeping bids and auctions on the same shard.
 
+> **Key takeaway:** A unique bid_id makes rebalance duplicates no-ops, giving user-visible exactly-once; SSE needs no consistent hashing with per-auction Redis channels sharded by auction_id; shard the DB by auction id to keep bids and auctions together at 50K writes/s.
+
 44. Why might hot auctions be self-limiting?  
     Bids cost money; more bids price people out.
 
@@ -176,3 +177,5 @@
 
 50. What is predictive scaling here?  
     Scale shards up as auctions approach end times.
+
+> **Key takeaway:** Hot auctions self-limit since bids cost money; keep routing in ZooKeeper with local caching, migrate hot shards via dual-write, serve reads from replicas or a 1s cache, run analytics in a warehouse via CDC, and scale shards before auctions end.

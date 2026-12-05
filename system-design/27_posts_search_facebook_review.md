@@ -1,15 +1,6 @@
 # Posts Search - Facebook - Review
 
-## Key Takeaways to Remember
-
-- **State eventual consistency explicitly** (indexed within ~1 minute).
-- **Inverted index in Redis sorted sets**, presorted by recency and likes.
-- **Power-of-2 approximate like updates + overfetch and re-sort at query time**.
-- **Bigrams chosen by query frequency**, not post popularity.
-- **Hot/cold tiering needs eviction policy AND fallback read path**.
-- **Cursor (pageToken) pagination**; TTL caching + coalescing for hot queries.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -49,6 +40,8 @@
 10. What is the small-scale search baseline?  
     Full table scan of post content in the Post DB.
 
+> **Key takeaway:** State indexing lag as an explicit NFR (under 1 minute); likes are a ranking signal; use pageToken cursors; a per-user likes table enables dedup unlike a bare counter; validate post existence before liking; the baseline is a full scan.
+
 ### Deep Dives
 
 11. What two Redis roles exist in likes ranking?  
@@ -80,6 +73,8 @@
 
 20. What is the cold fallback read path? (conflict)  
     Takeaways: on insufficient hot results, fetch S3 and merge; My Answers: on cold marker, load from S3.
+
+> **Key takeaway:** Redis counters absorb likes and a batch job syncs keyword ZSET scores only at powers-of-2 crossings, with a second-pass re-sort of the top N on real counts; precompute bigrams by query frequency not post popularity; hot/cold tiering needs both an eviction policy (recency + frequency) and a cold fallback path.
 
 ## My Answers
 
@@ -120,6 +115,8 @@
 31. How are multi-word queries handled?  
     Prefer bigram index; else intersect individual word indexes.
 
+> **Key takeaway:** Scale keyword search with an inverted index in Redis sorted sets, two per keyword (recency and likes), updated by an ingestion service; log-scale approximation cuts likes writes by 90%+, so overfetch 2-4x and re-rank, preferring bigram indexes over intersections for multi-word queries.
+
 32. What threshold promotes a bigram?  
     Say, 1000 queries per day.
 
@@ -150,6 +147,8 @@
 41. How is thundering herd handled?  
     Request coalescing.
 
+> **Key takeaway:** Promote bigrams above a query threshold, skip stopwords, cap at the top ~1M with LRU demotion; presorted indexes keep big queries cheap; cache hot queries at the CDN and service with short TTLs instead of write invalidation, and coalesce requests.
+
 42. How are hot queries kept warm?  
     Refresh top 1000 every 20 seconds before TTL expiry.
 
@@ -176,3 +175,5 @@
 
 50. How much Redis memory does tiering save?  
     70–90%.
+
+> **Key takeaway:** Proactively refresh the hottest queries, overlay a fresh-posts cache for breaking news, track keyword access to evict cold ones to S3 with a marker, promote back on repeated hits, queue updates for cold keywords, and save 70-90% Redis memory within hot/cold SLOs.

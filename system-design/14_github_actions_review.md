@@ -1,15 +1,6 @@
 # GitHub Actions - Review
 
-## Key Takeaways to Remember
-
-- **At-least-once execution**: mark complete only after an explicit ack.
-- **Separate workflow definition from run**; Step rows point to S3 logs.
-- **Durable engine (Temporal) + a sweeper** for wedged runs.
-- **Logs: Kafka hot (event IDs for replay), S3 cold**, with an atomic pointer-flip handoff.
-- **Cancel must also kill the sandbox**, not just orchestration state.
-- **Tenant fairness**: weighted fair queuing, per-tenant token buckets, isolated cells.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -30,6 +21,8 @@
 
 6. Common pattern for logs?  
    Stream through fast pub/sub; asynchronously persist to object storage like S3.
+
+> **Key takeaway:** Enforce tenant fairness with per-tenant quotas or weighted fair-share, use at-least-once execution completing only on explicit worker ack, and separate sub-second log streaming (pub/sub) from durable log storage (S3).
 
 ### Core Entities
 
@@ -63,6 +56,8 @@
 
 15. What is the baseline read path for status and logs?  
     Client polling a GET endpoint; upgrade to streaming later.
+
+> **Key takeaway:** Separate workflow definition from run; SSE suits one-way live logs while polling is the simple baseline; Step rows hold status and an S3 log key, with structured state in Postgres and logs in S3.
 
 ### Deep Dives
 
@@ -103,6 +98,8 @@
 26. How do clients get in-progress status?  
     Poll GET /runs/:id and GET /runs/:id/logs every couple seconds.
 
+> **Key takeaway:** Keep a sweeper even with Temporal for wedged runs, index byte offsets to choose Kafka (hot) vs S3 (cold) reads, make cancel both update orchestration and kill the sandbox, intake webhooks into pending runs, isolate each job in a fresh sandbox with only its referenced secrets injected.
+
 ### Deep Dives
 
 27. How does Temporal model a run?  
@@ -126,6 +123,8 @@
 33. How are missed lines replayed on reconnect?  
     Monotonic event ids; client sends last_event_id, replay from partition.
 
+> **Key takeaway:** Temporal models runs as workflows and steps as activities with leases, per-activity retries/timeouts and checkpointing (or hand-roll with a Postgres lease + heartbeat); partition logs in Kafka by run id and replay from last_event_id.
+
 34. How is per-line overhead reduced?  
     Worker collector batches lines by size or time.
 
@@ -147,6 +146,8 @@
 40. Is the handoff literally exactly-once?  
     No; exactly-once read via atomic pointer flip and client dedup on event id.
 
+> **Key takeaway:** Batch log lines at the worker, drain Kafka to S3 on completion idempotently (temp key or If-None-Match), record the pointer and final_event_id, and redirect late reconnects to S3: effectively exactly-once reads via the atomic flip plus client dedup.
+
 41. When can Kafka retention expire logs?  
     Only after the pointer flip is durable.
 
@@ -167,3 +168,5 @@
 
 47. What peak concurrency is targeted?  
     ~100K concurrent jobs.
+
+> **Key takeaway:** Expire Kafka logs only after the pointer flip is durable; queue by tenant with weighted fair queuing and token-bucket credits, overflow floods to deferred queues then 429, and isolate the largest customers in dedicated cells for ~100K concurrent jobs.

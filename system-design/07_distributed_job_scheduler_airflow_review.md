@@ -1,15 +1,6 @@
 # Distributed Job Scheduler - Airflow - Review
 
-## Key Takeaways to Remember
-
-- **At-least-once + idempotent jobs**-losing a job is worse than running it twice.
-- **Separate Task (template) from Job (scheduled instance)**.
-- **SQS visibility timeout handles silent worker crashes**; extend it via heartbeat before expiry.
-- **Two-path insertion**: near-term jobs straight into SQS with delay; far-future jobs wait for the DB scan.
-- **Pre-materialize run times** so workers query a time window instead of evaluating cron.
-- **Scale workers on SQS queue depth**: Lambda for sporadic, ECS/K8s for long/heavy jobs.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -35,6 +26,8 @@
 
 7. Why include a User entity?  
    Owners matter for access control, audit logs, and filtering by owner.
+
+> **Key takeaway:** Choose at-least-once delivery made safe by retries plus idempotent jobs, accept eventual consistency for job creation, and separate the reusable Task template from scheduled Job instances, with User for ownership.
 
 ### API
 
@@ -70,6 +63,8 @@
 17. Why pre-materialize scheduled run times as execution records?  
     Workers query the next time window instead of evaluating cron for every job.
 
+> **Key takeaway:** Derive userId from the auth token, use noun-based REST paths plus GET /jobs/{id} for polling, partition Executions by userId with timestamp sort key, and pre-materialize run times so workers query time windows instead of evaluating cron.
+
 ### Deep Dives
 
 18. What is SQS visibility timeout?  
@@ -95,6 +90,8 @@
 
 25. Which metric drives worker scaling?  
     SQS queue depth.
+
+> **Key takeaway:** SQS visibility timeout handles silent worker crashes and can be extended for exponential backoff; two-path insertion sends near-term jobs straight to a delay queue and far-future ones to the DB scan; pick Lambda vs ECS by workload and scale on queue depth.
 
 ## My Answers
 
@@ -149,3 +146,5 @@
 
 41. How is duplicate execution prevented on pickup?  
     If DynamoDB shows IN_PROGRESS with heartbeat in the last minute, delete message.
+
+> **Key takeaway:** DynamoDB + SQS delay queues give ~2s precision without Job Service/Scheduler coordination; run steady load on autoscaled ECS, retry visible failures 3 times with backoff, detect crashes with a short visibility timeout extended by a heartbeat, and skip duplicates via an IN_PROGRESS record with recent heartbeat.

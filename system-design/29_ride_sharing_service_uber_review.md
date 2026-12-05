@@ -1,15 +1,6 @@
 # Ride-Sharing Service - Uber - Review
 
-## Key Takeaways to Remember
-
-- **Matching must complete within 1–2 minutes**.
-- **Redis geo (GEOSEARCH) for driver locations**; include availability status.
-- **Distributed lock: SET NX with UUID token; release via Lua compare-and-delete**.
-- **Queues are at-least-once → idempotent matching** (skip if driver assigned).
-- **Validate fare estimate** (exists, owned, not expired) before creating a ride.
-- **Ack only after processing**; lease-based claims prevent duplicate matches.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -32,6 +23,8 @@
 
 6. Does fare estimation create a Fare or Ride entity? (conflict)  
    Takeaways: Fare entity, then POST /rides creates Ride; My Answers: estimate creates a Ride entity.
+
+> **Key takeaway:** Matching needs low latency (within 1-2 minutes) plus consistency; decouple Fare from Ride, keep driver location in its own fast store, and have estimation create a Fare that POST /rides later turns into a Ride.
 
 ### API
 
@@ -64,6 +57,8 @@
 15. What must driver notifications include?  
     Rider pickup location, so drivers don't accept blindly.
 
+> **Key takeaway:** Define every response, use POST /rides with fareId and plural paths, take identity from the JWT, validate fare existence/ownership/expiry, store driver availability with location, fall back to the next candidate on decline, and include pickup location in offers.
+
 ### Deep Dives
 
 16. How must a Redis lock be released?  
@@ -86,6 +81,8 @@
 
 22. Which queue buffers ride requests? (conflict)  
     Takeaways: SQS-style with visibility timeout; My Answers: Kafka partitioned by region.
+
+> **Key takeaway:** Release Redis locks with an atomic Lua compare-and-delete on a UUID token (never GET then DEL); queues are at-least-once, so matching must be idempotent (skip rides that already have a driver) and ack only after processing.
 
 ## My Answers
 
@@ -146,3 +143,5 @@
 
 40. How are stuck workers detected?  
     Kafka max.poll.interval.ms triggers partition reassignment.
+
+> **Key takeaway:** Estimate fares from mapping distance/time plus demand, store driver locations in Redis GEO and find drivers with GEOSEARCH, lock each driver with SET NX EX 10 (extend only if owned), buffer requests in region-partitioned Kafka with manual commits, claim rides with leased conditional updates, and let poll timeouts reassign stuck workers.

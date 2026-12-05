@@ -1,15 +1,6 @@
 # Dating App - Tinder - Review
 
-## Key Takeaways to Remember
-
-- **Strong consistency on likes** so mutual matches surface immediately; stack load <200ms.
-- **Atomic Lua script** writes the swipe and checks the reciprocal in one step.
-- **Lua multi-key ops need same-shard keys**-shard by the sorted user pair.
-- **Feed stack in Redis with destructive LPOP** prevents serving duplicates concurrently.
-- **Bloom filters: false positives, never false negatives**-space-efficient seen-filtering.
-- **Persist a Match record**; push notifications go via APNs/FCM.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -30,6 +21,8 @@
 
 6. Why tie latency to a specific action?  
    Swiping is the core interaction; vague goals are hard to reason about in trade-offs.
+
+> **Key takeaway:** NFRs are quality attributes (usage numbers go in capacity estimation); likes need strong consistency so mutual matches are never missed, and latency should be tied to the core action (profile stack under 200ms).
 
 ### Core Entities
 
@@ -58,6 +51,8 @@
 
 14. Should the feed endpoint take saved age/distance preferences as params?  
     No; the server looks up stored data itself.
+
+> **Key takeaway:** Entities are User, Swipe and Match; take the caller's identity from the auth token, put target ids in the path, use PUT for full and PATCH for partial updates, and let the server look up stored preferences.
 
 ### High Level Design
 
@@ -111,6 +106,8 @@
 30. What does the background job do after fallback?  
     Replenishes the stack asynchronously so the next batch is ready.
 
+> **Key takeaway:** Persist Match rows: store swipe, point-lookup the reverse swipe, write the match; detect mutual swipes atomically with a Redis Lua script; keep feed stacks of ids only, filter with a seen set, and refill from a geo-indexed store (PostGIS or Elasticsearch) asynchronously.
+
 ## My Answers
 
 ### High Level Design
@@ -132,6 +129,8 @@
 
 36. What else does the Notification Service handle?  
     Retries and tracking delivery status.
+
+> **Key takeaway:** Send preferences (distance, age, interests), build the naive stack from a filtered Profile DB query, and publish match events to a queue so a Notification Service delivers via APNs/FCM with retries.
 
 ### Deep Dives
 
@@ -165,6 +164,8 @@
 46. Why Elasticsearch?  
     Efficient filtering and great at geospatial queries.
 
+> **Key takeaway:** Redis is single-threaded so a Lua script (SADD swipe, SISMEMBER reverse, SADD canonical match) is atomic and idempotent; canonical min:max keys give exactly-once matches and only the creator notifies; shard on the sorted pair so all keys share a slot; Elasticsearch plus precomputed feeds cut latency.
+
 47. What is the hybrid feed approach?  
     Serve cached feed on open; generate more with Elasticsearch for active users.
 
@@ -195,6 +196,8 @@
 56. Bloom filter lookup complexity?  
     Constant time regardless of element count.
 
+> **Key takeaway:** Hybrid feed serves a precomputed cache with atomic destructive pops and low-watermark async refills deduped via a Lua-maintained set; accept losing popped profiles on crash; filter large histories with a bloom filter (O(1), probabilistic).
+
 57. What errors can bloom filters produce?  
     False positives, never false negatives.
 
@@ -224,3 +227,5 @@
 
 66. Trade-off of the 7-day TTL?  
     Too short feels broken after time off; too long raises memory pressure.
+
+> **Key takeaway:** Bloom filters give false positives only (tune memory vs rate, ~1%, rebuild and swap); check an exact recent_swipes set first then the bloom filter, cap very large histories, and balance TTL length against memory.

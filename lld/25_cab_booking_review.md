@@ -23,6 +23,8 @@
 7. Out of scope?  
    Driver app, live tracking, payments.
 
+> **Key takeaway:** Clarify now-or-later booking, cab types, replaceable nearest-available allocation, no overlapping trips per cab, fare by distance and type, and trip stages.
+
 ## Classes
 
 8. Core classes?  
@@ -46,6 +48,8 @@
 14. Relationships?  
    CabService has many Cabs and Trips; Cab has many TimeWindows; Trip has one Cab.
 
+> **Key takeaway:** Cabs keep a calendar of time windows (not a busy flag) because trips can be booked ahead, each locked by the cab itself; strategies see frozen CabInfo snapshots.
+
 ## Public API
 
 15. CabService API?  
@@ -67,6 +71,8 @@
 
 20. Fare?  
    distance × rate, fixed at booking.
+
+> **Key takeaway:** Clash check includes a buffer and runs with the append under one lock; try free cabs by distance then id, moving on when refused; fare is fixed at booking.
 
 ## Patterns and Principles
 
@@ -92,6 +98,8 @@
 
 27. Other moves?  
    Return false.
+
+> **Key takeaway:** Strategy for allocation on snapshots (reservation may still refuse); Trip enforces BOOKED -> STARTED -> COMPLETED and cancel only from BOOKED, returning the window.
 
 ## Concurrency
 
@@ -124,5 +132,7 @@
 
 35. What to test?  
    Buffer of 10 makes near trips clash; cancel returns window.
+
+> **Key takeaway:** Racing bookings resolve under the cab lock with the loser trying the next cab; ranking, cancellation fees and future-location logic are pluggable; keep windows sorted, rebook on breakdown, and test buffer clashes.
 
 **Takeaway:** Cab calendars with buffer, decide on snapshots, trip runs its own stages.

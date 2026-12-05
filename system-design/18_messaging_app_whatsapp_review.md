@@ -1,15 +1,6 @@
 # Messaging App - WhatsApp - Review
 
-## Key Takeaways to Remember
-
-- **NFRs: <500ms delivery, at-least-once, fault tolerance** at ~1B DAU.
-- **WebSockets for receive path; server acks every message**.
-- **Per-recipient (per-client) Inbox** tracks delivery for offline users.
-- **Redis pub/sub keyed by clientId**; subscription tied to the connection lifecycle.
-- **Separate durable device registration from ephemeral presence** (TTL + heartbeat).
-- **Media via presigned S3 URLs**; messages store only the key.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -43,6 +34,8 @@
 
 9. Where should WebSocket user identity come from?  
    Authenticated session/token at connection time; payload userId allows spoofing.
+
+> **Key takeaway:** WhatsApp-scale messaging needs <500ms latency, at-least-once delivery and fault tolerance at ~1B DAU, avoiding central persistent storage; model Chat separately, ack every message, include chatId in pushes, and take identity from the connection's auth.
 
 ### High Level Design
 
@@ -81,6 +74,8 @@
 20. What happens when a new device logs in?  
     Register a new clientId and pre-populate its Inbox with the last 30 days.
 
+> **Key takeaway:** WebSockets enable server push; track delivery per recipient in an Inbox (recipient, message, status, timestamp); upload media to S3 via presigned URLs; scope pub/sub per clientId; separate durable device registration from ephemeral connection state and backfill new devices' inboxes.
+
 ## My Answers
 
 ### High Level Design
@@ -102,6 +97,8 @@
 
 26. What does the chat server handle for media?  
     Only authentication to blob storage and tracking artifact URLs.
+
+> **Key takeaway:** Store chats and participants in DynamoDB with a GSI, route via a userId-to-socket map on a single server, persist in-transit messages and per-user Inbox entries deleted on ack, and leave media to blob storage.
 
 ### Deep Dives
 
@@ -140,3 +137,5 @@
 
 38. Why rely on TTL over explicit deletes for presence?  
     High churn; keeps the write path cheap.
+
+> **Key takeaway:** Scale out chat servers with Redis Pub/Sub routing: persist then publish, register presence and subscribe on connect, unsubscribe before deleting presence, rely on heartbeats and presence TTLs for crashes, and lean on the Inbox plus ack dedup so lost notifications are harmless; multi-device means per-client subscriptions and inboxes.

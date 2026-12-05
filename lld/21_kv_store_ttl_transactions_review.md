@@ -20,6 +20,8 @@
 6. Out of scope?  
    Replication by default, network protocol, data types beyond strings.
 
+> **Key takeaway:** Requirements: set/get/delete, optional TTL with automatic cleanup, nestable begin/commit/rollback with changes hidden until commit, and thread safety.
+
 ## Classes
 
 7. Core classes?  
@@ -41,6 +43,8 @@
 
 12. KV API?  
    set(key, value, ttl=None); get(key); delete(key); begin(); commit() -> bool; rollback() -> bool.
+
+> **Key takeaway:** The shared store holds only committed entries; each session holds a stack of change layers, one per open transaction, over that store.
 
 ## Methods
 
@@ -68,6 +72,8 @@
 20. cleanup?  
    Removes expired keys from base.
 
+> **Key takeaway:** Reads walk layers top-down then base, deletes inside a transaction write tombstones that read as None, rollback pops a layer, commit merges into the layer below or base, and both return false with no transaction.
+
 ## Patterns and Principles
 
 21. Which pattern?  
@@ -91,6 +97,8 @@
 
 26. Optimistic vs pessimistic?  
    Here optimistic: read versions checked at commit. Pessimistic locks keys on first touch.
+
+> **Key takeaway:** Layer stack design (SRP, injected Clock); outer commit applies under one lock, expiry is lazy on read plus a background cleaner, and per-key versions give optimistic conflict detection vs pessimistic key locking.
 
 ## Extensibility
 
@@ -118,5 +126,7 @@
 
 33. What to test?  
    Nested commit/rollback; tombstone hides base; fake clock for TTL.
+
+> **Key takeaway:** Fire change hooks only on real base changes (commits), persist with WAL + snapshots, bound memory with eviction or refusal, sample keys so lazy expiry doesn't leak, and test nested transactions, tombstones and TTL with a fake clock.
 
 **Takeaway:** Committed store plus per-session layer stack; tombstones; lazy expiry.

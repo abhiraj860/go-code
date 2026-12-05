@@ -1,15 +1,6 @@
 # Web Crawler - Review
 
-## Key Takeaways to Remember
-
-- **10B pages / 5 days ≈ 23,000 pages/sec**.
-- **Crawl is a cycle**: extracted URLs go back to the frontier; define a stopping condition.
-- **Politeness: robots.txt + centralized Redis per-domain rate limiter**.
-- **Retries with backoff, then DLQ**.
-- **Dedupe by content hash**, not just URL.
-- **Fault tolerance via persistent queue/checkpoints**; adaptive recrawl priority.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -30,6 +21,8 @@
 
 6. What page size assumption is used?  
    2MB per page.
+
+> **Key takeaway:** Long-running crawls need checkpointing or persistent queues and politeness (robots.txt, per-domain delays); do the math: 10B pages in 5 days ≈ 23k pages/s at ~2MB each.
 
 ### Core Entities
 
@@ -53,6 +46,8 @@
 12. Why include those extra fields?  
     For scheduling recrawls and building a search index.
 
+> **Key takeaway:** Core entities are URL (status, last visited) and WebPage, with Domain distinct from URL; output text plus URL, timestamp, HTTP metadata and outbound links for recrawl scheduling and indexing.
+
 ### Data Flow
 
 13. What happens if extracted URLs aren't re-queued?  
@@ -74,6 +69,8 @@
 
 18. Where is extracted text stored?  
     Blob storage like S3.
+
+> **Key takeaway:** The crawl is a cycle (pull, DNS, fetch, store text in S3, extract, push back to frontier) and needs explicit stopping conditions like empty frontier, page cap or time limit.
 
 ### Deep Dives
 
@@ -103,6 +100,8 @@
 
 27. How does depth affect priority?  
     Deeper URLs are statistically less valuable.
+
+> **Key takeaway:** Retry with backoff then DLQ; per-instance rate limiters multiply the limit so use a central Redis per-domain counter; dedupe identical content by hash in the parser before storing; prioritize new URLs by domain authority, depth and change frequency.
 
 ## My Answers
 
@@ -137,6 +136,8 @@
 36. How is the queue partitioned? (conflict)  
     One answer: all crawlers share one SQS queue; question premise: consistent hashing on domain.
 
+> **Key takeaway:** HLD is a crawler fleet, a Kafka/SQS frontier and blob storage; SQS visibility timeouts retry failures, robots.txt is cached in Redis, a Lua sliding-window ZSET limiter enforces per-domain rates with short TTLs, and crawlers autoscale on queue depth.
+
 37. What makes a domain hot?  
     URL count above a threshold, say 10,000.
 
@@ -160,3 +161,5 @@
 
 44. What default frequency for new URLs?  
     Say, weekly, then adapted to observed changes.
+
+> **Key takeaway:** Give hot domains their own partitioned queue while the Redis limiter keeps politeness, use work-stealing against idle crawlers, recrawl at least quarterly and faster for changing pages, and prioritize by URL patterns (news/blog high, about/privacy low) from a weekly default.

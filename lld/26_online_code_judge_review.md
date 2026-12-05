@@ -32,6 +32,8 @@
 10. Non-functional asks?  
    Isolation, fair queue, fast submit response.
 
+> **Key takeaway:** Requirements: problems with tests and limits, multi-language submissions, compile and run under time/memory limits, standard verdicts, easy language additions, queued background judging, isolation, history and leaderboard.
+
 ## Classes
 
 11. Core classes?  
@@ -53,6 +55,8 @@
 
 16. JudgeService API?  
    submit(user, problem, lang, code) -> id; process(max_n); verdict(id); leaderboard(contest).
+
+> **Key takeaway:** Languages are data (file name, compile and run commands) not classes; Submission carries its verdict; submit just enqueues and returns an id.
 
 ## Methods
 
@@ -79,6 +83,8 @@
 
 24. Users without AC?  
    Still appear.
+
+> **Key takeaway:** One sandbox per submission, always destroyed in finally; verdict precedence CE, RE, TLE, MLE, WA, else AC; leaderboard computed (solved, then first-AC time, then name) including users with no AC.
 
 ## Patterns and Principles
 
@@ -109,6 +115,8 @@
 31. Scoring options?  
    SolvedCount default; Points sums per-difficulty values.
 
+> **Key takeaway:** Queue + workers split fast submit from slow judging; adding a language is data (OCP) and Judge depends on a Sandbox interface (DIP); no shared counters so many workers stay safe; scoring is injectable.
+
 ## Trade-offs and Failures
 
 32. Rejudge?  
@@ -121,5 +129,7 @@
 
 34. How to test?  
    Fake sandbox returns chosen results; assert verdict precedence and sandbox.live == 0.
+
+> **Key takeaway:** Rejudge just re-enqueues and the computed leaderboard updates itself; enforce limits per test via cgroups and timeouts, stop at first failure, and test with a fake sandbox checking precedence and zero live sandboxes.
 
 **Takeaway:** Submit enqueues, worker judges in fresh sandbox, leaderboard computed.

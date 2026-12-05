@@ -1,15 +1,6 @@
 # Distributed Rate Limiter - Review
 
-## Key Takeaways to Remember
-
-- **Rate limiter overhead must be <5ms**-it's on every request's critical path.
-- **Token bucket = capacity (burst) + refill rate (sustained)**, done atomically in a Redis Lua script.
-- **Shared state (Redis) is mandatory** when the limiter scales horizontally.
-- **Return 429 with Retry-After and X-RateLimit-Reset**.
-- **Fail-open vs fail-closed is a stated choice**; short client timeouts + Sentinel/Cluster failover.
-- **Cache rules locally, never token counts**; push rule updates via ZooKeeper/etcd watches.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -32,6 +23,8 @@
 
 6. When to identify clients by user ID, API key, or IP?  
    User ID for authenticated, API key for developer APIs, IP for unauthenticated fallback.
+
+> **Key takeaway:** The limiter is on every request's critical path so keep overhead under 5ms and prefer availability; entities are rules, clients and requests, identifying clients by user id, API key or IP.
 
 ### System Interface
 
@@ -64,6 +57,8 @@
 15. Which 429 headers matter most?  
     Retry-After and X-RateLimit-Reset, since remaining is already zero.
 
+> **Key takeaway:** API takes userId + ruleId (limits differ per endpoint) and returns allowed, remaining and reset time; token bucket = capacity + refill rate; distributed limiters need shared state in Redis; reject with 429 plus Retry-After/X-RateLimit-Reset.
+
 ### Deep Dives
 
 16. What does Redis Sentinel do?  
@@ -89,6 +84,8 @@
 
 23. Why does push-based config keep the hot path fast?  
     Normal requests use local cached rules, never touching the coordination service.
+
+> **Key takeaway:** Sentinel promotes a replica on quorum in seconds; use short Redis client timeouts to fail fast; cache only rule config locally (never token counts) and distribute it by push via ZooKeeper/etcd watches.
 
 ## My Answers
 
@@ -121,6 +118,8 @@
 32. Why are these headers crucial?  
     Let well-behaved clients implement backoff instead of flying blind.
 
+> **Key takeaway:** Place the limiter at the gateway choke point, store tokens and last refill per client in Redis, do refill-check-decrement atomically in a Lua script, TTL idle buckets, and fail fast with 429 and rate-limit headers rather than queueing.
+
 ### Deep Dives
 
 33. Where does a single Redis bottleneck?  
@@ -150,6 +149,8 @@
 41. How often do Sentinels ping?  
     Every 1 second.
 
+> **Key takeaway:** A single Redis tops out around 50-100k ops/s, so shard with Redis Cluster by deterministic client-key hashing (~10-15 shards for 1M req/s); during spikes prefer fail-closed or a hybrid degraded mode with local counters; run 3-5 Sentinels.
+
 42. What down-after-milliseconds is used?  
     Aggressively 2–3 seconds.
 
@@ -177,6 +178,8 @@
 50. What prevents split-brain?  
     Quorum-based promotion plus fencing tokens (epoch numbers).
 
+> **Key takeaway:** Distinguish subjective vs objective down, use Sentinel-aware clients, open a circuit breaker with a clear fallback during 5-15s failovers, retry briefly before degrading, and prevent split-brain with quorum promotion plus fencing epochs.
+
 51. Why persistent connection pools?  
     New connections per request add handshake overhead.
 
@@ -197,3 +200,5 @@
 
 57. When add push-based updates?  
     For faster response, e.g., throttling during incidents, via ZooKeeper watches.
+
+> **Key takeaway:** Cut latency with persistent connection pools, colocated Redis and single Lua round trips; regional clusters trade global accuracy for speed; poll rule config every few minutes and add push updates when incidents need faster changes.

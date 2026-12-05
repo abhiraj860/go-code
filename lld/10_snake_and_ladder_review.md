@@ -20,6 +20,8 @@
 6. Out of scope?  
    Online play, betting, UI.
 
+> **Key takeaway:** Clarify board size, two or more players in turns, no overshoot past the final cell, first to reach it wins, and configurable dice.
+
 ## Classes
 
 7. Core classes?  
@@ -48,6 +50,8 @@
 
 15. Interfaces vs concrete?  
    Dice interface: RandomDice, SequenceDice, MultiDice.
+
+> **Key takeaway:** Board knows only jumps (snakes and ladders are a plain start->end map, not classes), dice only roll, Game owns turns and positions; Dice is an interface.
 
 ## Public API
 
@@ -79,6 +83,8 @@
 23. SOLID shown?  
    OCP: new dice type; SRP: Board knows jumps, Game knows turns.
 
+> **Key takeaway:** play_turn returns player, roll and position (None after a win); validate the board (no jumps on start/end, no cycles, heads above tails); SequenceDice makes Strategy-based dice testable.
+
 ## State and Flow
 
 24. Turn steps?  
@@ -109,6 +115,8 @@
 31. Extra turn on a 6?  
    Don't advance index; better a TurnRule object.
 
+> **Key takeaway:** Turn = roll, move unless overshoot, apply one jump, check exact win; multiple dice are a new Dice that Game doesn't notice; extra-turn rules belong in a TurnRule object.
+
 ## Trade-offs and Failures
 
 32. Keep playing for 2nd, 3rd place?  
@@ -121,5 +129,7 @@
 
 34. How to test?  
    SequenceDice for overshoot, snake, ladder, exact win.
+
+> **Key takeaway:** Support ranking by removing winners from the turn order, prefer maps over classes when behaviour is identical, and test overshoot, snake, ladder and exact win with SequenceDice.
 
 **Takeaway:** Game owns positions, maps for jumps, dice as swappable strategy.

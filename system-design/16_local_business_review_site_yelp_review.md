@@ -1,15 +1,6 @@
 # Local Business Review Site - Yelp - Review
 
-## Key Takeaways to Remember
-
-- **Read-heavy (100M DAU) → caching/replicas**; review propagation can be eventual.
-- **Precompute avgRating with OCC**: version column, zero rows updated = retry.
-- **Unique (userId, businessId) constraint** handles duplicate reviews; no extra locking.
-- **Elasticsearch for full-text + geo**, synced via CDC.
-- **Precompute named-location tags with polygons** so search is just string matching.
-- **Blast radius differs**: one business move vs boundary change needing a batch job.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -32,6 +23,8 @@
 
 6. What does a Review hold?  
    Rating, text, and foreign keys to Business and User.
+
+> **Key takeaway:** Reviews tolerate eventual consistency; frame scale by read vs write load to justify replicas and caching; core entities are Business (with coordinates), User and Review.
 
 ### API
 
@@ -64,6 +57,8 @@
 15. Why validate referenced entities before writing?  
     Prevents orphaned records, e.g., reviews for nonexistent businesses.
 
+> **Key takeaway:** Location search takes lat/lng plus filters with correct query strings, JWTs go in the Authorization header never URLs, POST returns the created object, index name and category, put foreign keys on the child, and validate references before writes.
+
 ### Deep Dives
 
 16. What does OCC require?  
@@ -90,6 +85,8 @@
 23. How is the boundary batch job scoped? (conflict)  
     Takeaways: businesses whose stored names include the region; My Answers: symmetric-difference geospatial query.
 
+> **Key takeaway:** OCC uses a version column and retries on zero rows updated; a unique (userId, businessId) constraint alone handles duplicate reviews; recompute a single business's location tags immediately but run boundary changes as scoped batch jobs because of blast radius.
+
 ## My Answers
 
 ### High Level Design
@@ -104,6 +101,8 @@
     businessId, userId, rating, and review text.
 
 ### Deep Dives
+
+> **Key takeaway:** Basic design: Search Service queries with WHERE clauses, Business Service joins business and reviews, and POST review carries business, user, rating and text.
 
 27. What columns support fast average rating?  
     avgRating, numRatings, and version on the business table.
@@ -132,6 +131,8 @@
 35. What avoids read-then-write under high contention?  
     Atomic UPDATE computing avgRating and numRatings in SQL.
 
+> **Key takeaway:** Keep avgRating, numRatings and version on the business and update atomically via OCC (loser re-reads and retries with jittered backoff, capped, then async) or a single atomic SQL UPDATE under high contention.
+
 36. How is one review per user per business enforced?  
     Composite primary key on (businessId, userId).
 
@@ -159,6 +160,8 @@
 44. How are named locations searched?  
     Precompute polygon containment; store location strings on business and index.
 
+> **Key takeaway:** Composite key on (businessId, userId) with Postgres 23505 for duplicates, adjust the average by swapping old rating for new, READ COMMITTED suffices; add Elasticsearch (inverted index, geo) synced via CDC and precompute polygon location tags.
+
 45. Why precompute location tags?  
     Search becomes string matching, not geographic calculation.
 
@@ -182,3 +185,5 @@
 
 52. How are very large boundary changes run?  
     Background job in low-traffic hours with progress tracking, pause/resume.
+
+> **Key takeaway:** Precomputed polygon tags turn location search into string matching (PostGIS/Shapely, GIST index); scale boundary reprocessing by region in parallel, version tag updates for Elasticsearch, order per-business events FIFO, and run large jobs off-peak with pause/resume.

@@ -32,6 +32,8 @@
 10. Non-functional asks?  
    Never lose money, safe if hardware fails, works with concurrent use of one account.
 
+> **Key takeaway:** Requirements: card + PIN auth, states, balance/withdraw/deposit, withdraw needs both account balance and machine cash, greedy note dispensing, block after repeated wrong PINs, cancel anytime, and never lose money.
+
 ## Classes
 
 11. Core classes?  
@@ -58,6 +60,8 @@
 18. Relationships?  
    ATM has one current ATMState, one CashDispenser (chain of NoteDispensers), talks to BankService.
 
+> **Key takeaway:** Bank owns money and PIN attempts, dispenser owns notes, ATM delegates each button to its current state; hardware behind interfaces so tests use fakes.
+
 ## Public API
 
 19. ATM API?  
@@ -82,6 +86,8 @@
 
 25. Right PIN?  
    Resets wrong to 0.
+
+> **Key takeaway:** is_blocked is computed (wrong >= 3); plan(amount) is greedy, bounded by note counts, returns None if inexact, and changes nothing; correct PIN resets the counter.
 
 ## Patterns and Principles
 
@@ -114,6 +120,8 @@
 34. Deposit flow?  
    Count notes -> credit account -> record -> receipt.
 
+> **Key takeaway:** State + Chain of Responsibility for notes (Command for operations); withdraw checks blocked, plan, balance, then debits and dispenses, crediting back if the dispenser fails: check first, change last, undo.
+
 ## Concurrency
 
 35. Two ATMs, same account?  
@@ -142,5 +150,7 @@
 
 41. What to test?  
    3 wrong PINs block; dispenser failure credits back; inexact amount refused.
+
+> **Key takeaway:** Lock inside Account for concurrent ATMs, inject the note planner, record locally and reconcile if the network drops after dispensing, handle stuck cards with timeouts, and test blocking, failed dispense credit-back and inexact amounts.
 
 **Takeaway:** Plan first, debit, dispense, credit back on failure; state drives buttons.

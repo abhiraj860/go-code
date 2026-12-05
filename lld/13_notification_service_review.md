@@ -29,6 +29,8 @@
 9. Non-functional asks?  
    High throughput, non-blocking caller, at-least-once delivery.
 
+> **Key takeaway:** Requirements: pluggable channels, user preferences, templates, types and priorities, event fan-out, retries with tracked status, non-blocking callers, and at-least-once delivery.
+
 ## Classes
 
 10. Core classes?  
@@ -51,6 +53,8 @@
 
 16. Relationships?  
    Notification has one Delivery per chosen channel; Registry maps ChannelType -> Channel.
+
+> **Key takeaway:** One Delivery per channel per notification, each with its own status and attempts; preferences include quiet hours; Registry maps channel type to implementation.
 
 ## Public API
 
@@ -77,6 +81,8 @@
 23. status(nid)?  
    PENDING if any pending; SENT if all; else FAILED.
 
+> **Key takeaway:** notify creates deliveries in a min-heap keyed by ready time (sequence tie-break); process handles ready ones with exponential backoff retries; notification status is computed from deliveries.
+
 ## Patterns and Principles
 
 24. Which patterns?  
@@ -101,6 +107,8 @@
 
 30. Quiet hours?  
    Non-urgent delivery's ready_at pushed to end of quiet window.
+
+> **Key takeaway:** Strategy for channels, Observer for events, queue + worker split: fast half enqueues, slow half sends and retries; quiet hours just push ready_at forward.
 
 ## Concurrency
 
@@ -133,5 +141,7 @@
 
 38. What to test?  
    Fake channel that fails n times; assert retry times and final status.
+
+> **Key takeaway:** Multiple workers pop under a lock, retry policy is injectable, use idempotency keys against duplicates, a durable queue for crashes, per-user rate limits, and test with a fake channel that fails n times.
 
 **Takeaway:** One delivery per channel, retry heap by ready time, status computed.

@@ -23,6 +23,8 @@
 7. Out of scope?  
    Central counter service, UUID strings, guaranteed gap-free ids.
 
+> **Key takeaway:** Requirements: unique ids across machines without coordination, roughly time-ordered, built from timestamp + machine id + sequence, many per millisecond, thread safe, and clock-skew aware.
+
 ## Classes
 
 8. Core classes?  
@@ -71,6 +73,8 @@
 21. Why 41/10/12?  
    1024 machines, 4096 ids per ms per machine, sign bit 0 so id stays positive.
 
+> **Key takeaway:** Know the layout cold: 41 time + 10 machine + 12 sequence bits (sign bit 0) with a custom epoch (~69 years); same ms increments sequence, overflow waits for the next ms, small clock drift waits and large drift raises.
+
 ## Patterns and Principles
 
 22. Which pattern?  
@@ -115,5 +119,7 @@
 
 32. How to test?  
    Fake clock: same ms 4097 calls waits; clock back 3 ms waits; back 10 ms raises.
+
+> **Key takeaway:** Lock around generation with an injected Clock; uniqueness comes from machine ids (assigned by config or ZooKeeper/etcd lease), ordering from time in high bits but never strict across machines; ids leak creation time, and test overflow and skew with a fake clock.
 
 **Takeaway:** Time-machine-sequence bits, lock around generation, handle overflow and clock skew.

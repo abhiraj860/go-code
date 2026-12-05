@@ -1,15 +1,6 @@
 # Coding Platform - LeetCode - Review
 
-## Key Takeaways to Remember
-
-- **Judge latency target: under 5 seconds**-always put a number on latency.
-- **Halting Problem**: you can't detect infinite loops; enforce timeouts externally (kill the container).
-- **Enforce limits from the host**: cgroups (--memory, --cpus), seccomp, no-new-privileges, pids.max, no network.
-- **Leaderboard = Redis ZSET per competition**; composite score = correct × 10^13 − timestamp.
-- **Absorb spikes with SQS**; scale on queue depth, not CPU (CPU lags).
-- **Visibility timeout ≈ 2x worst-case runtime**, DLQ after 3 attempts, pre-warm for scheduled contests.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -35,6 +26,8 @@
 
 7. Why include Competition as an entity?  
    Shows product awareness beyond bare-minimum CRUD.
+
+> **Key takeaway:** Put a number on latency whenever users wait on a result (under 5s for judging) so it drives queues, scaling and timeouts; core entities are User, Problem, Submission (most write-heavy) and Competition.
 
 ### API
 
@@ -73,6 +66,8 @@
 18. Why use Redis for the leaderboard?  
     Update rank every submission and serve top N without requerying the database.
 
+> **Key takeaway:** Server generates ids (POST /problems/:id/submissions), request bodies hold only client-known fields while computed metrics go in responses, wrap lists in pagination objects, run tests in isolated containers, and use a Redis sorted set per competition (O(log N)) for the leaderboard.
+
 ### Deep Dives
 
 19. Can static analysis detect infinite loops?  
@@ -105,6 +100,8 @@
 28. Common queue-based scaling pattern?  
     One worker per N visible messages, scaling proportionally to demand.
 
+> **Key takeaway:** Infinite loops can't be detected statically (Halting Problem) so enforce external timeouts and --memory/--cpus limits; get top N with ZREVRANGE and rank with ZREVRANK; autoscale workers on queue depth, not lagging CPU.
+
 ## My Answers
 
 ### High Level Design
@@ -125,6 +122,8 @@
     By correct submissions; ties by timestamp of last correct submission.
 
 ### Deep Dives
+
+> **Key takeaway:** Return problem details with a language stub (default if none), run code in isolated containers or serverless runtimes collecting correctness, runtime and memory, and rank by correct count with last-correct-time tiebreak.
 
 34. What are the main isolation and security measures?  
     Timeouts, CPU/memory bounds, read-only filesystem, disabled network, isolated containers.
@@ -156,6 +155,8 @@
 43. What does seccomp do here?  
     Restricts syscalls, blocking e.g. ptrace, mount, or container-escape calls.
 
+> **Key takeaway:** Isolate untrusted code with timeouts, cgroup CPU/memory limits enforced from the host, read-only FS, no network, unprivileged users, external SIGKILL at the deadline, and seccomp syscall filtering.
+
 44. What does no-new-privileges prevent?  
     Privilege escalation via setuid binaries.
 
@@ -185,6 +186,8 @@
 
 53. How do you show 10 users above and below me?  
     Get rank via ZREVRANK, compute window, call ZREVRANGE on that range.
+
+> **Key takeaway:** Add no-new-privileges and pids.max against fork bombs; poll the leaderboard every few seconds (WebSockets are overkill) and encode count + tiebreak in one score (correct × 10^13 − timestamp), using ZSCORE and ZREVRANGE windows for neighbours.
 
 54. How is a score updated?  
     ZADD, atomically inserting or updating the member's score.
@@ -216,6 +219,8 @@
 63. How is visibility timeout set?  
     ~2x worst-case execution time (e.g., 30s execution → 60–90s timeout).
 
+> **Key takeaway:** ZADD updates atomically and one sorted set per competition fits a node; buffer submission spikes in SQS so the API becomes async with polling, using 20s long polling, small batches and a visibility timeout around 2x worst-case runtime.
+
 64. What happens if a worker dies mid-processing?  
     Message becomes visible again and another worker picks it up.
 
@@ -242,3 +247,5 @@
 
 72. How do you eliminate lag for scheduled contests?  
     Pre-warm the fleet before start time.
+
+> **Key takeaway:** Visibility timeout gives automatic retry when a worker dies; scale on visible message count (fast up, slow down), cap executions per host, DLQ after 3 failures, let the queue absorb 1-2 min scaling lag, and pre-warm before contests.

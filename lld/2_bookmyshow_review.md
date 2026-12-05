@@ -29,6 +29,8 @@
 9. Non-functional asks?  
    Read-heavy search, strict no double booking, hold timeout (say 5-10 min).
 
+> **Key takeaway:** Scope search by city, seat types with prices, temporary holds released on failure or timeout, and the core invariant: no seat is ever double-booked for a show.
+
 ## Classes
 
 10. Core classes?  
@@ -64,6 +66,8 @@
 20. Search classes?  
    MovieCatalog indexes city -> movies -> shows by date.
 
+> **Key takeaway:** Separate physical Seat from per-show ShowSeat (which holds status and its own lock); Booking runs its own lifecycle and refuses illegal transitions; catalog indexes city to movies to shows.
+
 ## Public API
 
 21. BookingService API?  
@@ -91,6 +95,8 @@
 
 28. Why that check?  
    Someone else may already hold the expired seat.
+
+> **Key takeaway:** Seat status is computed (BOOKED, HELD while now < expires_at, else AVAILABLE), so expired holds free themselves; the expiry sweep only frees seats this booking still holds.
 
 ## Patterns and Principles
 
@@ -123,6 +129,8 @@
 37. cancel transitions?  
    CONFIRMED -> CANCELLED frees seats and refunds; others refused.
 
+> **Key takeaway:** Holds are all-or-nothing (release only your own holds on failure); confirm requires PENDING and unexpired so it stays safe even if the sweep is late; payment is a Strategy.
+
 ## Concurrency
 
 38. Two users tap same seat?  
@@ -148,6 +156,8 @@
 44. When is booking amount fixed?  
    At hold time.
 
+> **Key takeaway:** Per-seat locks let different seats book in parallel and pick one winner per seat; avoid deadlock with sorted lock order or try-and-release; fix the price at hold time via injected pricing.
+
 ## Trade-offs and Failures
 
 45. Payment succeeds after hold expired?  
@@ -163,5 +173,7 @@
 
 48. How to test expiry?  
    Pass now; hold at t, confirm at t + timeout + 1 -> refused, seat AVAILABLE.
+
+> **Key takeaway:** Refund if payment lands after expiry, model holds as status + expires_at not long DB locks, use conditional updates at scale, and test expiry with an injected clock.
 
 **Takeaway:** Per-show seat status, per-seat locks, all-or-nothing holds, confirm checks expiry.

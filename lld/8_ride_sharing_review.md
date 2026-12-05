@@ -35,6 +35,8 @@
 11. Non-functional asks?  
    Fast match, driver never double booked, location updates every few seconds.
 
+> **Key takeaway:** Clarify register flows, fare estimate before confirm, replaceable nearby-driver matching, accept/reject, ride stages, swappable fare rule, payments and ratings, and the invariant: a driver is never on two rides.
+
 ## Classes
 
 12. Core classes?  
@@ -61,6 +63,8 @@
 19. Relationships?  
    RideService has many Riders, Drivers, Rides; Ride has one Rider and one Driver.
 
+> **Key takeaway:** The driver is the scarce resource guarding availability with its own lock; matching sees frozen DriverInfo snapshots; Ride owns its stages; Location is a value object.
+
 ## Public API
 
 20. RideService API?  
@@ -82,6 +86,8 @@
 
 25. Driver refuses?  
    Move to the next one.
+
+> **Key takeaway:** API covers estimate, request, start, complete, cancel, rate; estimate is computed on demand, final fare stored once at completion; try drivers by distance then id, moving on if one refuses.
 
 ## Patterns and Principles
 
@@ -117,6 +123,8 @@
 35. Payment and rating?  
    complete -> pay with rider's method -> both can rate once.
 
+> **Key takeaway:** Strategy for matching, pricing and payment; Ride enforces who can do which transition from which state; reserve the driver before building the ride and release on complete or cancel.
+
 ## Concurrency
 
 36. How is double assignment prevented?  
@@ -139,6 +147,8 @@
 41. Card's surge follow-up?  
    Demand parameter on PricingStrategy plus surge class.
 
+> **Key takeaway:** Driver.try_reserve under a lock prevents double assignment; surge pricing is an injected strategy and the ride keeps the pricing active at request time.
+
 ## Trade-offs and Failures
 
 42. Nearest driver at scale?  
@@ -154,5 +164,7 @@
 
 45. What to test?  
    Two riders race one driver; illegal transitions return false.
+
+> **Key takeaway:** At scale use geohash or quadtree for nearby search, re-offer on reject or timeout, keep ride COMPLETED and retry failed payment later, and test racing riders plus illegal transitions.
 
 **Takeaway:** Reserve driver first, ride owns its stages, fare stored at completion.

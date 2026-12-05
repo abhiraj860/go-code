@@ -1,15 +1,6 @@
 # Fitness Tracking App - Strava - Review
 
-## Key Takeaways to Remember
-
-- **Compute live stats on device** (<100ms); support offline with local storage and later sync.
-- **Never trust client timestamps for ordering**; use sequence numbers.
-- **Idempotent sync**: client UUIDs + ON CONFLICT DO NOTHING + unique (activityId, sequence).
-- **DB and Redis can't share an ACID transaction** → CDC/outbox, not 2PC.
-- **ZADD absolute totals, never deltas**, so retries are safe; reconcile periodically.
-- **Incremental Haversine distance** avoids recomputing the whole route.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -38,6 +29,8 @@
 7. What should PATCH return?  
    The updated resource, saving a follow-up GET.
 
+> **Key takeaway:** Fitness tracking favors eventual consistency with offline-first local storage and under-100ms local stat updates; model Follow explicitly, use a mode param instead of duplicate endpoints, and have PATCH return the updated resource.
+
 ### High Level Design
 
 8. Where should live pace/distance/time be computed? (conflict)  
@@ -60,6 +53,8 @@
 
 14. Why store endedAt on Activity?  
     Easy duration calculation and filtering completed activities.
+
+> **Key takeaway:** Compute live stats on the device to avoid round trips, split lightweight feed cards from heavy activity detail, and store route points as lat, lng, recorded_at with endedAt on Activity.
 
 ### Deep Dives
 
@@ -87,6 +82,8 @@
 22. What safety net catches leaderboard drift?  
     Periodic reconciliation resetting Redis scores from the database.
 
+> **Key takeaway:** Never trust client timestamps for ordering; dedupe GPS batches with idempotency keys plus a unique (activityId, sequence) constraint; keep DB and Redis consistent via CDC/outbox (no shared ACID), set absolute scores with ZADD, and reconcile periodically.
+
 ## My Answers
 
 ### High Level Design
@@ -104,6 +101,8 @@
     At intervals, e.g., every 5 seconds.
 
 ### Deep Dives
+
+> **Key takeaway:** Start activities with POST, change state via PATCH (PAUSED/RESUMED/COMPLETE), compute active time from timestamped state changes, and sample GPS every ~5 seconds.
 
 27. How is total distance computed efficiently?  
     Incrementally add Haversine distance from previous point to running total.
@@ -132,6 +131,8 @@
 35. What IDs does the client generate offline?  
     UUID activity_id and per-point point_id (UUID or activity_id + sequence).
 
+> **Key takeaway:** Accumulate distance incrementally with Haversine, drop updates with sequence <= last processed, update atomically with optimistic concurrency, choose discard vs a short reorder buffer, and persist offline buffers locally with client-generated UUIDs.
+
 36. How is activity metadata uploaded idempotently?  
     PUT /activities/{activity_id} upsert plus unique constraint on activity_id.
 
@@ -159,6 +160,8 @@
 44. Why lag updates by a tick or two?  
     Animate the route smoothly instead of jumping between points.
 
+> **Key takeaway:** Make offline sync idempotent (PUT upsert, batched INSERT ON CONFLICT, idempotent finalize, resumable manifest), delete local data only after server confirmation, normalize clock drift, and share live activities by simple polling with a slight lag for smooth animation.
+
 45. How is the global distance leaderboard stored?  
     Redis sorted set of user IDs and total distances.
 
@@ -182,3 +185,5 @@
 
 52. Why reject two-phase commit?  
     Operationally complex with performance costs; accept eventual consistency.
+
+> **Key takeaway:** Leaderboards are Redis sorted sets (global and per country) fed by CDC (Debezium/DynamoDB Streams to Kafka), committing offsets only after Redis succeeds and version-checking in Lua; reconcile nightly, monitor drift, and avoid 2PC.

@@ -1,15 +1,6 @@
 # Payment System - Stripe - Review
 
-## Key Takeaways to Remember
-
-- **Money as integers in smallest unit**-never floats.
-- **PaymentIntent (lifecycle) vs Transaction (money movement)**.
-- **Tokenize cards; decrypt only in an isolated vault with HSM keys**.
-- **Offsets = at-least-once**; get exactly-once via idempotency keys.
-- **CDC + immutable event log** for durability and PCI-DSS audit.
-- **Reconcile with conditional state updates**; dedicated shards for whale merchants.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -35,6 +26,8 @@
 
 7. What does the Merchant entity store?  
    Bank account details for payouts and API keys for authentication.
+
+> **Key takeaway:** Financial systems need no data loss and a full audit trail (PCI-DSS); PaymentIntent is the source of truth for a payment's lifecycle, with multiple Transactions per intent and Merchants holding payout details and API keys.
 
 ### API
 
@@ -67,6 +60,8 @@
 16. Where does customerId belong?  
     On Transaction; customer is unknown when the merchant creates the intent.
 
+> **Key takeaway:** Represent money as integers in the smallest unit, tokenize cards client-side to shrink PCI scope, notify merchants by webhook, label DB writes on diagrams, keep intent (lifecycle) separate from transaction (attempt), and put customerId on Transaction.
+
 ### Deep Dives
 
 17. What Kafka partition key is used? (conflict)  
@@ -96,6 +91,8 @@
 25. How are salted sub-keys located? (conflict)  
     Takeaways: routing table cached in Redis; My Answers: routing service with ZooKeeper/routing cache.
 
+> **Key takeaway:** Partition Kafka by a stable key like merchant_id, make at-least-once effectively exactly-once by recording processed event ids atomically with the action, encrypt card data with a public key decrypted only in an HSM, and remember salting hot merchants forces multi-shard queries via a routing table.
+
 ## My Answers
 
 ### High Level Design
@@ -110,6 +107,8 @@
     GET /payment-intents/{id} returning status, errors, transaction details.
 
 ### Deep Dives
+
+> **Key takeaway:** Merchants create a PaymentIntent (status created), the Transaction Service creates a pending transaction, sends authorization and handles network callbacks, and merchants poll GET /payment-intents/{id}.
 
 29. How are merchants authenticated?  
     Public API key plus secret key signing requests with timestamp and nonce.
@@ -135,6 +134,8 @@
 36. How is the token generated?  
     Random UUID unrelated to the card number.
 
+> **Key takeaway:** Authenticate merchants with API key + secret-signed requests carrying timestamp (5-15 min window) and nonce to stop tampering and replay; encrypt cards in the browser SDK and return only random UUID tokens from an isolated Card Vault.
+
 37. How long is raw card data in memory?  
     Milliseconds, then explicitly zeroed out.
 
@@ -158,6 +159,8 @@
 
 44. How are duplicate webhooks prevented?  
     SET NX webhook_sent:{event_id}:{webhook_url} 1 EX 86400.
+
+> **Key takeaway:** Hold raw card data for milliseconds and send it to processors over mutual TLS from a hardened vault; never lose data via DB + CDC to Kafka (RF 3) + S3; commit offsets manually after side effects and dedup webhooks with SET NX.
 
 45. How are analytics writes made idempotent?  
     INSERT ... ON CONFLICT (event_id) DO NOTHING.
@@ -183,6 +186,8 @@
 52. When use SELECT ... FOR UPDATE?  
     For critical multi-step operations needing atomicity.
 
+> **Key takeaway:** Use ON CONFLICT DO NOTHING for analytics, Kafka transactions with read_committed for stream exactly-once, event sourcing for immutable history, record intent before calling the network, and reconcile timeouts with version-guarded conditional updates (FOR UPDATE for critical multi-step work).
+
 53. How many Kafka partitions for 10,000 TPS?  
     3–5.
 
@@ -206,3 +211,5 @@
 
 60. How are aggregate analytics kept off operational shards?  
     Route through Kafka and S3 data lake.
+
+> **Key takeaway:** 10K TPS needs only 3-5 partitions and ~1K DB writes/s on Postgres with replicas; archive old transactions, give whale merchants dedicated sub-sharded infrastructure, migrate hot shards at ~70% with dual-write, and keep analytics on a Kafka/S3 data lake.

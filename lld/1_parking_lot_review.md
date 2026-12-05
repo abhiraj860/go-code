@@ -32,6 +32,8 @@
 10. Non-functional asks?  
    Fast entry at many gates, correct under races, survives a gate crash.
 
+> **Key takeaway:** Clarify spot sizes (vehicle fits own size or bigger), per-duration fees, swappable payment, and the hard rule that concurrent gates never hand out the same spot; state out-of-scope items up front.
+
 ## Classes
 
 11. Core classes?  
@@ -67,6 +69,8 @@
 21. Is ParkingLot a singleton?  
    No; pass one instance in. Singleton hides the dependency and breaks tests.
 
+> **Key takeaway:** The scarce resource (Spot) owns its lock, ParkingLot is the single entry point that orchestrates steps, pricing and payment are interfaces, gates are thin wrappers, and avoid a singleton so tests stay easy.
+
 ## Public API
 
 22. ParkingLot public API?  
@@ -98,6 +102,8 @@
 30. Base fee rule?  
    10 per started hour, minimum 1 hour.
 
+> **Key takeaway:** try_occupy atomically checks free-and-fits and returns a bool; never store derived facts like is_free or free_count, compute them; search smallest spots first and charge per started hour.
+
 ## Patterns and Principles
 
 31. Which pattern, where?  
@@ -125,6 +131,8 @@
 
 38. Money rule behind exit?  
    Check first, change last, undo if later step fails.
+
+> **Key takeaway:** Strategy pattern for both pricing and payment (SRP, OCP, DIP); on exit pop the ticket, pay, then free the spot, and put the ticket back if payment fails: check first, change last, undo on failure.
 
 ## Concurrency
 
@@ -157,6 +165,8 @@
 47. EV charging spots?  
    Spot gets a features set; search filters by required feature; pricing adds charge fee.
 
+> **Key takeaway:** Do check-and-change under the spot's lock; extend pricing by injecting a strategy with a backward-compatible default, store vehicle size on the ticket, and handle display boards or EV spots via observer or feature filters.
+
 ## Trade-offs and Failures
 
 48. Small car in a big spot?  
@@ -172,5 +182,7 @@
 
 51. How to test fees and races?  
    Inject clock time as now; for races, many threads park into 1 spot, assert one winner.
+
+> **Key takeaway:** Cover edge cases: smallest-fit search, lost ticket by plate with max fee, crash recovery by sweeping orphan spots, and test with an injected clock plus many threads racing for one spot.
 
 **Takeaway:** Lock each spot, compute free, pop-pay-putback on exit, inject pricing.

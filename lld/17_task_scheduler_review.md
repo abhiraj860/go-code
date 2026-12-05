@@ -26,6 +26,8 @@
 8. Out of scope?  
    Distributed scheduling, cron syntax parsing, UI.
 
+> **Key takeaway:** Requirements: one-off and fixed-interval tasks, cancel/update, earliest-due-first execution, worker pool, priorities and retries, task stages, and correctness when adding while others run.
+
 ## Classes
 
 9. Core classes?  
@@ -45,6 +47,8 @@
 
 14. Relationships?  
    Scheduler has one JobQueue, one Clock, one WorkerPool and many ScheduledJobs.
+
+> **Key takeaway:** A job is what (Task) plus when (Schedule); JobQueue is a min-heap by run_at; Scheduler owns queue, clock, worker pool and jobs.
 
 ## Public API
 
@@ -77,6 +81,8 @@
 23. Retry on failure?  
    attempts + 1; if under max, push at now + backoff; else FAILED.
 
+> **Key takeaway:** Heap entries carry a version so reschedule/cancel just bump it and stale entries are skipped; recurring jobs requeue at planned + every; key (run_at, -priority, seq); retries back off up to max.
+
 ## Patterns and Principles
 
 24. Which patterns?  
@@ -103,6 +109,8 @@
 
 30. Idle workers polling?  
    Condition variable signalled by add; wait until next run_at.
+
+> **Key takeaway:** Command for tasks, Strategy for schedules, queue + workers; version numbers avoid heap deletes, planned + every avoids drift, check version and stage atomically, never hold a lock while running, and wait on a condition variable instead of polling.
 
 ## Extensibility
 
@@ -136,5 +144,7 @@
 
 39. How to test?  
    Fake Clock; run_due at chosen times; assert run counts and stages.
+
+> **Key takeaway:** Schedule rules return next time or None (Times(n), Every(x)); support DAG dependencies with parent counts, timeouts and separate pools for long tasks, persistence with reload, a catch-up rule, and test with a fake clock.
 
 **Takeaway:** Version-stamped heap entries, next run from planned time, no lock while running.

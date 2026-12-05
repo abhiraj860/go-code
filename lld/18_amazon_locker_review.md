@@ -26,6 +26,8 @@
 8. Out of scope?  
    Courier app, payment, locker hardware.
 
+> **Key takeaway:** Requirements: sized compartments, deposit to smallest fitting free one, unique expiring access code, collect by code, compartment statuses, and the invariant that two packages never share a compartment.
+
 ## Classes
 
 9. Core classes?  
@@ -45,6 +47,8 @@
 
 14. Relationships?  
    LockerStation has many Compartments and Assignments; Assignment joins one code, package, compartment.
+
+> **Key takeaway:** Assignment joins code, package and compartment and decides exactly once: collected or expired; compartments hold their own lock.
 
 ## Public API
 
@@ -74,6 +78,8 @@
 22. expire_stale?  
    Expires the rest; frees compartments.
 
+> **Key takeaway:** Compartment status is computed; deposit claims a compartment under its lock first, then a unique code (regenerate on collision), returning None without using a code if nothing fits; collect requires active and unexpired.
+
 ## Patterns and Principles
 
 23. Which pattern?  
@@ -98,6 +104,8 @@
 28. Compartment collisions?  
    Each compartment locks itself.
 
+> **Key takeaway:** Per-object lock plus hold-and-expire (SRP, injected generator and notifier); out-of-service compartments are skipped, codes use put-if-absent with retry.
+
 ## Extensibility
 
 29. Extension: notify customer-when?  
@@ -121,5 +129,7 @@
 
 34. What to test?  
    Smallest fit; code collision retry; expired code refused.
+
+> **Key takeaway:** Notify only after the assignment has decided, choose stations with a nearest-fit strategy, lock out code brute-forcing, reuse deposit for returns, and test smallest fit, code collisions and expired codes.
 
 **Takeaway:** Per-compartment locks, put-if-absent codes, one record decides collect or expire.

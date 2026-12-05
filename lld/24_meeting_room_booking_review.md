@@ -29,6 +29,8 @@
 9. Out of scope?  
    Calendar sync with external tools, video links, catering.
 
+> **Key takeaway:** Requirements: rooms with capacity and facilities, search by slot/capacity/facilities, booking intervals, the invariant that same-room bookings never overlap, cancel/change, invites, and room and person schedules.
+
 ## Classes
 
 10. Core classes?  
@@ -48,6 +50,8 @@
 
 15. Relationships?  
    MeetingService has many Rooms and Bookings; Booking has one Room and many attendees.
+
+> **Key takeaway:** Each Room owns its calendar of slots guarded by its own lock; bookings touch rooms in a fixed order; TimeSlot, Room, Booking with an ACTIVE/CANCELLED status.
 
 ## Public API
 
@@ -74,6 +78,8 @@
 22. No room accepts?  
    Id still used up.
 
+> **Key takeaway:** Overlap is a_start < b_end and b_start < a_end (back-to-back is fine); check and change happen under one room lock; person schedules are computed; reject invalid slots or busy attendees.
+
 ## Patterns and Principles
 
 23. Which patterns?  
@@ -97,6 +103,8 @@
 
 28. Check-then-reserve?  
    One step under the room lock.
+
+> **Key takeaway:** Strategy for room choice, Observer for invites; reschedule checks people ignoring this meeting, tries the same room first, and across rooms books the new room before releasing the old.
 
 ## Extensibility
 
@@ -127,5 +135,7 @@
 
 36. What to test?  
    Back-to-back allowed; overlap refused; concurrent book same slot one winner.
+
+> **Key takeaway:** Inject the choose rule (smallest fit), expand recurring meetings all-or-nothing, find common free slots by merging busy intervals, use sorted slots or interval trees for speed, and test back-to-back, overlap and concurrent races.
 
 **Takeaway:** Room locks its calendar, reserve new before releasing old, computed schedules.

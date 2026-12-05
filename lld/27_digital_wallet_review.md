@@ -35,6 +35,8 @@
 11. Out of scope?  
    KYC flow detail, credit, currency exchange.
 
+> **Key takeaway:** Requirements: per-user balance, top-up, transfers and merchant payments, history with status, swappable gateways, atomic debit+credit, low balance rejection, concurrency safety, refunds, and idempotent requests.
+
 ## Classes
 
 12. Core classes?  
@@ -56,6 +58,8 @@
 
 17. WalletService API?  
    top_up(wallet, amount, method, key); transfer(from, to, amount, key); pay(wallet, merchant, amount, key); withdraw_to_bank(wallet, amount, key); history(wallet).
+
+> **Key takeaway:** Only the Wallet changes its balance, under its own lock; Transactions carry an idempotency key, type and status; a GatewayRouter picks among PaymentGateways.
 
 ## Methods
 
@@ -81,6 +85,8 @@
 
 24. SOLID shown?  
    OCP: new gateway; DIP: service depends on PaymentGateway interface.
+
+> **Key takeaway:** Claim the idempotency key first and return the stored result on repeat; validate transfers; for payouts debit first, call the gateway, credit back on failure: check first, change last, undo.
 
 ## State and Flow
 
@@ -109,6 +115,8 @@
 31. Does WalletService change?  
    No.
 
+> **Key takeaway:** Transactions move PENDING -> SUCCESS or FAILED (with refund), never back; lock both wallets in wallet_id order to avoid deadlock; one lock per key; fallback payouts plug in without touching WalletService.
+
 ## Trade-offs and Failures
 
 32. Charged but response lost?  
@@ -127,5 +135,7 @@
 
 36. What to test?  
    Same key twice returns first result; opposite transfers in parallel don't deadlock.
+
+> **Key takeaway:** On lost responses retry with the same key so the provider dedupes, run daily reconciliation, prefer a double-entry ledger, check KYC limits before debit, and test duplicate keys and opposite parallel transfers.
 
 **Takeaway:** Ordered wallet locks, idempotency key first, debit-payout-creditback.

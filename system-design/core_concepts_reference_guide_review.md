@@ -31,6 +31,8 @@
 9. Minimum NY–London round trip latency?  
    ≈56 ms over 5,600 km.
 
+> **Key takeaway:** Use modern hardware numbers before distributing: 512 GiB-24 TB RAM, 60 TB NVMe, 25-100 Gbps networks; latency <1ms same-AZ, 1-2ms cross-AZ, 50-150ms cross-region, bounded by light in fiber (~56ms NY-London round trip).
+
 ### 1.2 Quantitative Benchmarks & Operational Scale Triggers
 
 10. Redis capacity and throughput per node?  
@@ -62,6 +64,8 @@
 
 19. When to scale Kafka?  
     Broker near 800k msgs/sec, ~200k partitions, or growing consumer lag.
+
+> **Key takeaway:** Know single-node limits and scale triggers: Redis ~1TB / 100-200k ops/s, Postgres ~64 TiB / 50k reads / 10-20k writes per second with 1-30ms latencies, app servers 100k+ connections, Kafka ~1M msgs/s per broker.
 
 ### 1.3 Anti-Patterns
 
@@ -102,6 +106,8 @@
 30. Fixed schema and transaction-critical → ?  
     Relational (Postgres, MySQL).
 
+> **Key takeaway:** Do the math before sharding or caching (10M listings or a 400GB leaderboard fit on one node, NVMe lookups are 1-5ms, 5k WPS needs no queue); pick relational, document, key-value, wide-column or graph by their strengths, defaulting to relational for fixed schemas and transactions.
+
 ### 2.2 Schema Design, Normalization & Indexing
 
 31. What does 3NF guarantee?  
@@ -120,6 +126,8 @@
     Composite (user_id, created_at DESC).
 
 ### 2.3 Physical Storage & Indexing Mechanics
+
+> **Key takeaway:** 3NF stores each fact once; denormalize only for analytics, snapshots or read-heavy feeds, keeping normalized SQL as truth with denormalized views in cache or search; enforce uniqueness with composite keys and match indexes to access patterns.
 
 36. Postgres disk page size?  
     Typically 8 KB.
@@ -148,6 +156,8 @@
 44. LSM trade-off?  
     Sequential writes at the cost of read amplification and compaction complexity.
 
+> **Key takeaway:** Without an index Postgres scans 8KB pages; B-trees serve equality, ranges, prefix LIKE and ORDER BY but struggle with very high write rates; LSM trees append to WAL + memtable then SSTables, using compaction strategies, Bloom filters and sparse indexes at the cost of read amplification.
+
 45. Hash index characteristics?  
     O(1) equality; unusable for ranges or sorting.
 
@@ -174,6 +184,8 @@
 
 53. What does Lucene/Elasticsearch scoring use?  
     BM25 relevance, plus fuzzy and phrase proximity.
+
+> **Key takeaway:** Hash indexes only do equality; location needs geohash, quadtree or R-tree (watch cell edges); leading-wildcard LIKE can't use an index, so use an inverted index with tokenize/normalize/stem pipelines and BM25 scoring.
 
 ### 2.4 Index Optimization Patterns
 
@@ -235,6 +247,8 @@
 71. What is eventual consistency?  
     Replicas converge without new writes; lowest latency, highest throughput.
 
+> **Key takeaway:** Composite indexes follow the leftmost prefix rule (equality before range, match ORDER BY) and covering indexes skip heap reads; CAP is really C vs A per feature (PACELC adds latency vs consistency), and know the consistency spectrum from strong (consensus, slow) to eventual.
+
 ### 3.2 Partitioning vs. Sharding
 
 72. Partitioning vs sharding?  
@@ -271,6 +285,8 @@
 
 82. What is the Saga pattern?  
     Local transactions with events; failures trigger reverse compensating transactions.
+
+> **Key takeaway:** Shard keys need high cardinality, uniform spread and query alignment; know range, hash and directory sharding downsides, mitigate celebrities with salting or isolation, avoid scatter-gather via caching or precompute, and prefer Sagas with compensation over fragile 2PC.
 
 ### 3.4 Consistent Hashing & Virtual Nodes
 
@@ -310,6 +326,8 @@
 94. How does Redis Cluster shard?  
     16,384 fixed hash slots, slot = CRC16(key) mod 16384.
 
+> **Key takeaway:** Consistent hashing moves only ~1/N keys on resize; vnodes (100-250 per machine) fix structural imbalance but not hot keys (use replicas or salting); know Cassandra Murmur3, DynamoDB 3-AZ Raft and Redis Cluster's 16,384 CRC16 slots.
+
 ## Part 4: Caching Strategies
 
 ### 4.1 Multi-Tier Caching Topology
@@ -343,6 +361,8 @@
 103. What is read-through?  
      Cache acts as proxy, fetching DB on miss; CDN architecture.
 
+> **Key takeaway:** Cache tiers run client, CDN, in-process (sub-µs but inconsistent), distributed (1-2ms) and DB; know cache-aside, write-through, write-behind and read-through trade-offs.
+
 ### 4.3 Eviction Policies & Failure Modes
 
 104. LRU vs LFU?  
@@ -362,6 +382,8 @@
 
 109. Invalidation inconsistency mitigations?  
      Delete key after DB update, short TTLs, accept eventual consistency.
+
+> **Key takeaway:** LRU vs LFU eviction (FIFO is rare); prevent stampedes with single-flight, warming or probabilistic early expiry, spread hot keys with suffix replicas or local fallback, and handle invalidation by delete-after-write with short TTLs.
 
 ### 4.4 5-Step Caching Framework
 
@@ -395,6 +417,8 @@
 117. Which verb is safe?  
      Only GET.
 
+> **Key takeaway:** Cache only after quantifying the bottleneck (cache-aside for web, write-behind for metrics, CDN for media); choose REST for public, GraphQL for flexible frontends, gRPC for internal speed; use plural noun paths and know which verbs are idempotent (GET, PUT, DELETE) and safe (GET).
+
 ### 5.3 Advanced API Patterns
 
 118. Offset pagination failure modes?  
@@ -415,6 +439,8 @@
 123. How is N+1 fixed?  
      Batching/DataLoader into single IN (...) queries.
 
+> **Key takeaway:** Prefer cursor over offset pagination, use idempotency keys and standard error envelopes, and fix GraphQL N+1 with DataLoader batching.
+
 ### 5.4 API Security, RBAC & Rate Limiting
 
 124. API keys vs JWT?  
@@ -434,6 +460,8 @@
 
 129. Rate limit response?  
      429 with Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining.
+
+> **Key takeaway:** API keys need lookups and suit server-to-server; JWTs verify statelessly with signed claims; use RBAC; rate limit per user, IP or endpoint and return 429 with Retry-After and limit headers.
 
 ## Part 6: Networking Essentials
 
@@ -470,6 +498,8 @@
 138. WebRTC STUN vs TURN?  
      STUN finds public IP/port; TURN relays when NAT traversal fails.
 
+> **Key takeaway:** Know the network layers and request lifecycle, TCP (ordered, reliable) vs UDP (none, fast) vs QUIC (HTTP/3, built-in TLS), and pick SSE for one-way, WebSockets for full duplex, WebRTC for peer-to-peer with STUN/TURN.
+
 ### 6.4 Load Balancing Architecture
 
 139. L4 vs L7 load balancer routing?  
@@ -490,6 +520,8 @@
 144. How does Redis Cluster client-side routing work?  
      Client hashes key to slot; wrong node replies MOVED.
 
+> **Key takeaway:** L4 balancers route fast by IP/port (good for long-lived connections) while L7 route by content at higher CPU cost; use least connections for SSE/WebSockets, IP hash for stickiness, and know Redis Cluster MOVED redirects.
+
 ### 6.5 Global Latency, CDNs & Fault Tolerance
 
 145. How much do CDNs cut latency?  
@@ -506,5 +538,7 @@
 
 149. Circuit breaker states?  
      Closed normal; open fails fast; half-open tests recovery.
+
+> **Key takeaway:** CDNs cut latency to under 5ms and regional partitioning avoids cross-ocean hops; use strict timeouts, jittered backoff and circuit breakers (closed, open, half-open) to contain failures.
 
 **Takeaway:** Size with modern hardware numbers before distributing; pick C vs A per feature, shard keys by cardinality and alignment, cache-aside with stampede defenses, and design idempotent, cursor-paginated APIs.

@@ -1,15 +1,6 @@
 # Ticket Booking Site - Ticketmaster - Review
 
-## Key Takeaways to Remember
-
-- **The hard problem is burst traffic**; size by peak concurrent users.
-- **Reserve seats as short atomic holds with expiry**, not long DB locks.
-- **Separate Booking (payment state) from Ticket (seat)**.
-- **pg_trgm + B-tree filters, or Elasticsearch via CDC**, for search.
-- **SSE + per-event pub/sub** to scale seat-map updates.
-- **Virtual waiting room**: FIFO fairness, controlled admission, live position updates.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -36,6 +27,8 @@
 7. What does Venue store?  
    Capacity and seating layout, critical for availability and preventing overselling.
 
+> **Key takeaway:** The hard problem is burst traffic (frame scale as peak concurrency), driving queues, rate limits and reservation locks; core entities are User, Event and Ticket, with Venue, Performer and Booking (payment state) adding depth.
+
 ### API
 
 8. GET /events vs GET /events/:eventId?  
@@ -60,6 +53,8 @@
 
 14. Why keep service names consistent?  
     Switching names confuses the interviewer and signals imprecision.
+
+> **Key takeaway:** Separate list vs detail endpoints, send a payment token not card data, merge duplicate search routes into optional params, put eventId on Ticket, store readable locations or venueId, draw the payment gateway, and keep service names consistent.
 
 ### Deep Dives
 
@@ -99,6 +94,8 @@
 26. What three waiting room details must be explicit?  
     Fairness rule, who owns admission, and how users get live updates.
 
+> **Key takeaway:** Avoid long DB locks for multi-minute holds (status + expiry or Redis SET NX EX, with expiry release); pg_trgm with GIN gives fuzzy search combined with B-tree exact filters first; scale SSE via per-event Redis channels; spell out the waiting room's fairness, admission owner and live updates.
+
 ## My Answers
 
 ### High Level Design
@@ -116,6 +113,8 @@
     Race conditions causing double booking.
 
 ### Deep Dives
+
+> **Key takeaway:** Event details join Venue and Performer, basic search filters the primary DB, and the basic booking flow charges Stripe then marks the ticket booked, which races into double booking.
 
 31. What TTL holds a seat reservation?  
     10 minutes.
@@ -141,6 +140,8 @@
 38. How are 10M concurrent readers handled?  
     Horizontally scale Event Service and cache event data in Redis/Memcached.
 
+> **Key takeaway:** Hold seats 10 minutes with SET NX (one winner, never check-then-lock), release with token compare-and-delete in Lua, reserve multiple seats all-or-nothing, back Redis with a DB unique constraint since failover can leak, and cache event data for 10M readers.
+
 39. Why cache event data?  
     It doesn't change frequently.
 
@@ -165,6 +166,8 @@
 46. What does pg_trgm lack vs Elasticsearch?  
     Stemming, synonyms, multi-field weighted relevance.
 
+> **Key takeaway:** Cache rarely changing events, add Elasticsearch via CDC for rich search or parse queries into a trigram-indexed denormalized search_text plus a B-tree (date, location) combined by bitmap scans (~0.3 similarity), knowing pg_trgm lacks stemming and relevance.
+
 47. How does the seat map refresh in real time?  
     SSE connection to the Booking Service.
 
@@ -182,3 +185,5 @@
 
 52. How does the waiting room order users?  
     Sorted set with timestamp score; first-come-first-served.
+
+> **Key takeaway:** Push seat maps over SSE from ~50 stateless instances (~10k connections each), batch changes into 50-100ms diffs that clients coalesce, and order the waiting room first-come-first-served with a timestamp-scored sorted set.

@@ -1,15 +1,6 @@
 # News Aggregator - Google News - Review
 
-## Key Takeaways to Remember
-
-- **AP for news feeds; <200ms target**.
-- **CDC into regional Redis sorted sets** (capped ~1–2k articles).
-- **Article ID as ZSET member makes ZADD idempotent**; version-checked hash for metadata.
-- **Stable cursors** (createdAt+id or ULID) for infinite scroll.
-- **Pre-render fixed thumbnail sizes in URL paths** to keep CDN hit rates high.
-- **Scale reads with replicas per region** (~100k rps each).
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -37,6 +28,8 @@
 
 7. Why /feed instead of /feeds?  
    /feeds can be confused with RSS source feeds.
+
+> **Key takeaway:** Read-heavy news feeds favor AP with under-200ms latency and auto-scaling for spikes; entities are Users, Publishers and Articles; use one /feed endpoint with optional region and cursor pagination.
 
 ### High Level Design
 
@@ -78,6 +71,8 @@
 19. How much can one Redis replica serve?  
     Roughly 100k requests per second.
 
+> **Key takeaway:** Separate Publisher (RSS source) from Author, query regional feeds by region ordered by time, use composite or ULID cursors to avoid timestamp ties, and keep Redis sorted sets keyed by article_id (ZADD XX vs NX); pre-generate canonical thumbnail sizes for CDN hits and scale regional caches with replicas (~100k rps each).
+
 ## My Answers
 
 ### High Level Design
@@ -114,6 +109,8 @@
 29. Why were 3–6 hour polls unacceptable?  
     Breaking news delays; target is within 30 minutes.
 
+> **Key takeaway:** Separate collection (polling RSS, thumbnails to object storage) from delivery; CDC feeds capped regional Redis sorted sets scored by publish time so late events still order correctly, version-check payload hashes, trim with ZREMRANGEBYRANK, and aim for freshness within 30 minutes.
+
 30. How is freshness achieved?  
     Publisher webhooks, frequent RSS polling for priority sources, scraping fallback.
 
@@ -138,6 +135,8 @@
 37. What thumbnail sizes are generated?  
     150x100 mobile, 300x200 desktop, 600x400 retina.
 
+> **Key takeaway:** Get freshness from webhooks, priority RSS polling and scraping fallback via news sitemaps; make refetches cheap with conditional requests or listing hashes, track CrawlState with bloom-filtered seen URLs, and pre-render three thumbnail sizes.
+
 38. How much does CDN caching reduce S3 requests?  
     Over 90%.
 
@@ -158,3 +157,5 @@
 
 44. Why avoid sharding regional feeds?  
     ~2000 articles fit entirely in memory.
+
+> **Key takeaway:** CDN cuts S3 load over 90%: let clients pick from fixed sizes, avoid header-based negotiation, accept ~3x storage, use long max-age for immutable thumbnails, and serve 10M users with regional masters plus replicas instead of sharding small feeds.

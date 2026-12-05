@@ -1,15 +1,6 @@
 # Facebook's News Feed - Review
 
-## Key Takeaways to Remember
-
-- **Feeds are AP**: stale by seconds is fine, failing to load is not (<500ms).
-- **Model Follow as its own join table**; index follows on followerId, posts on (userId, createdAt).
-- **Fan-out on write via async workers** into precomputed per-user feeds.
-- **Celebrity problem → hybrid**: skip fan-out above a threshold (e.g., 100k) and merge at read time.
-- **Hot posts need replication, not just sharding**.
-- **Cursor = timestamp + post id** to break timestamp ties.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -35,6 +26,8 @@
 
 7. Why model Follow as its own entity?  
    Join table (follower_id, followee_id) makes social-graph queries simple, not nested parsing.
+
+> **Key takeaway:** Feeds favor availability with under-500ms latency and read-heavy throughput; the celebrity fan-out problem is solved with hybrid push-pull; entities are Users, Posts and Follows (as a join table).
 
 ### API
 
@@ -66,6 +59,8 @@
 
 16. Why add post id to the cursor?  
     Avoids edge cases where multiple posts share the same timestamp.
+
+> **Key takeaway:** Use idempotent PUT for follows, take identity from the auth header, return nextCursor, consolidate duplicate endpoints, index follows by followerId and posts by (userId, createdAt), and use timestamp + post id cursors to break ties.
 
 ### Deep Dives
 
@@ -106,6 +101,8 @@
 27. How does timestamp cursor pagination work?  
     Return oldest timestamp as cursor; next request fetches posts older than it.
 
+> **Key takeaway:** Hot content needs replication not sharding; precompute feeds with async workers on post creation, skipping fan-out for celebrities and merging them at read; one-way follows keyed with a GSI for reverse lookup; naive pull-and-merge breaks for users following many accounts.
+
 ### Deep Dives
 
 28. How do you serve feeds for users following thousands?  
@@ -137,3 +134,5 @@
 
 37. How does the redundant cache scale?  
     Add cache instances horizontally without resharding.
+
+> **Key takeaway:** Fan-out on write into a ~2TB precomputed feed table, with a follower threshold (~100k) to avoid write amplification; serve viral posts from redundant LRU caches with long TTLs (not post-id sharding) that scale horizontally.

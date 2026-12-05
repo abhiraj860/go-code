@@ -29,6 +29,8 @@
 9. Out of scope?  
    Online play, ratings, engine AI.
 
+> **Key takeaway:** Clarify board and start position, alternating turns, per-piece movement, illegal moves (blocked, own capture, leaving king in check), check/mate/stalemate, special moves, and what is out of scope.
+
 ## Classes
 
 10. Core classes?  
@@ -51,6 +53,8 @@
 
 16. Player and clock?  
    Player(name, color); Clock per player optional, ticks on own turn.
+
+> **Key takeaway:** Piece subclasses with shared SlidingPiece for rook/bishop/queen, immutable pieces (moving creates a new one), Game holding board, turn, history and status.
 
 ## Public API
 
@@ -83,6 +87,8 @@
 25. Special moves?  
    Castling: king/rook unmoved, empty path, no attacked squares; en passant: last move double pawn step; promotion: pawn on last rank.
 
+> **Key takeaway:** Candidate moves stop sliders at the first piece; attacked squares include defended own pieces; a move returns a new board; legal = candidate that doesn't leave own king in check; no legal moves splits checkmate vs stalemate.
+
 ## Patterns and Principles
 
 26. Which pattern?  
@@ -108,6 +114,8 @@
 32. Undo?  
    History stores previous board (immutable) so undo is pop.
 
+> **Key takeaway:** Each piece knows its moves via polymorphism (OCP, LSP); legality is one test (king not attacked on a copy) that covers pins and discovered checks; immutability makes undo a simple pop.
+
 ## Concurrency
 
 33. Concurrency?  
@@ -130,5 +138,7 @@
 
 37. What to test?  
    Pinned piece can't move; known checkmate and stalemate positions.
+
+> **Key takeaway:** Lock per game online, add pieces by registering move tables with no kind checks, swap in make/unmake or bitboards behind the same API if copying is slow, and test pins plus known mate and stalemate positions.
 
 **Takeaway:** Pieces know moves, immutable boards, legality by checking king on a copy.

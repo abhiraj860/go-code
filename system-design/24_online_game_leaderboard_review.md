@@ -1,15 +1,6 @@
 # Online Game Leaderboard - Review
 
-## Key Takeaways to Remember
-
-- **AP leaderboard, p99 <200ms, ~5s freshness**.
-- **Kafka-buffered ingestion with version checks + Lua atomic writes** for idempotency.
-- **Score-range sharding: global rank = local ZREVRANK + higher shard counts**.
-- **Backpressure driven by lag drain time**: scale → throttle → shed last.
-- **Friends leaderboard: fan-out on read by default**; precompute only for huge lists.
-- **Always scope queries by seasonId**.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -32,6 +23,8 @@
 
 6. Why model Friendship explicitly?  
    Direct way to query friends and filter leaderboard results.
+
+> **Key takeaway:** Leaderboards favor AP with p99 reads under 200ms and ~5s freshness that allows async pipelines; make Leaderboard (scope, season) and Friendship first-class entities.
 
 ### API
 
@@ -61,6 +54,8 @@
 14. What if the diagram shows unused components?  
     Explicitly name the baseline path, e.g., direct DB write ignoring cache.
 
+> **Key takeaway:** Paginate top-K, take identity from the JWT, always scope by season; SQL baseline uses ORDER BY ... LIMIT for top-K and COUNT of higher scores for rank; state your friendship row choice and name the baseline path explicitly.
+
 ### Deep Dives
 
 15. How is global rank computed with score-range shards?  
@@ -84,6 +79,8 @@
 21. When switch to fan-out on write?  
     Only for users above a configurable follower threshold.
 
+> **Key takeaway:** With score-range shards global rank = ZREVRANK in shard + counts of higher shards; guard out-of-order Kafka events with per-player versions (plus dedup markers) inside a Lua script; default friends boards to fan-out on read, fanning out on write only above a threshold.
+
 ## My Answers
 
 ### High Level Design
@@ -101,6 +98,8 @@
     Friends table JOIN or WHERE IN on Scores, sort in service.
 
 ### Deep Dives
+
+> **Key takeaway:** Scores table holds user, season, score, version and timestamp with version-guarded upserts; rank is count of higher scores + 1; the naive friends board joins or filters by friend ids and sorts in the service.
 
 26. How is ingestion made durable for bursts?  
     Append to Kafka before acking; consumers update asynchronously.
@@ -132,6 +131,8 @@
 35. What other signals are alerted on?  
     Consumer CPU/GC pauses and Redis write latency.
 
+> **Key takeaway:** Append to Kafka (partitioned by userId) before acking; consumer lag is the freshness signal, converted to drain time with tiered responses (scale consumers, then 429 producers, shed cosmetic updates last); partitions cap consumer scaling, and also watch GC and Redis latency.
+
 36. How is the global leaderboard partitioned at 500M?  
     Redis Sorted Sets by score range, each with a member count.
 
@@ -162,6 +163,8 @@
 45. When is the offset committed?  
     Only after the atomic write succeeds.
 
+> **Key takeaway:** At 500M players shard Redis sorted sets by score range, walk shards from the top for top-K, rebalance when member counts drift via dual-write, backfill and an atomic map flip in etcd/ZooKeeper (invalidating top-K cache), and process events idempotently committing offsets after the Lua write.
+
 46. How is the processed-event set bounded?  
     A TTL.
 
@@ -191,3 +194,5 @@
 
 55. What about hyper-active streamers?  
     Auto-switch their followers to on-demand reads above an update-rate threshold.
+
+> **Key takeaway:** TTL the processed-event set; full fan-out on write would be ~1M writes/s so pipeline friend lookups (ms), precompute only for huge friend lists, debounce updates, limit fan-out to active viewers, update own score synchronously, and move hyper-active players' followers to on-demand reads.

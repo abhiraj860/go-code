@@ -33,6 +33,8 @@
 9. HTTP conditional writes?  
    If-Match ETag header; failure returns 412 Precondition Failed.
 
+> **Key takeaway:** Contention comes from non-atomic read-modify-write causing lost updates (double-sold last seat); the first fix is a single conditional write (UPDATE ... WHERE, DynamoDB ConditionExpression, Redis SET NX/WATCH, Cassandra LWT, HTTP If-Match/412).
+
 ### 1.3 Transactional Guards & Multi-Write Dependencies
 
 10. Does a zero-row UPDATE abort a transaction?  
@@ -57,6 +59,8 @@
 15. What does FOR UPDATE do?  
     Exclusive row locks; others block until COMMIT or ROLLBACK.
 
+> **Key takeaway:** A zero-row UPDATE doesn't abort the transaction, so check row counts or chain with RETURNING; guard the specific resource row, not just a counter; use SELECT FOR UPDATE only when the check can't be a predicate.
+
 ### 1.6 Optimistic Concurrency Control (OCC)
 
 16. Pessimistic locking downsides?  
@@ -80,6 +84,8 @@
 22. Which values are immune to ABA?  
     Monotonic ones, like strictly increasing auction bids.
 
+> **Key takeaway:** Pessimistic locks hurt throughput and risk deadlocks; OCC assumes rare conflicts and retries on version mismatch, using an integer version (timestamps collide) and beware ABA unless values are monotonic.
+
 ### 1.7 Isolation Levels & Write Skew
 
 23. What is write skew?  
@@ -102,6 +108,8 @@
 
 29. How does SERIALIZABLE stop write skew?  
     Tracks SIREAD dependencies; aborts one transaction for retry.
+
+> **Key takeaway:** Write skew breaks multi-row invariants without any row conflict, so locks and versions miss it; know isolation levels (Postgres defaults to READ COMMITTED, MySQL to REPEATABLE READ) and that only SERIALIZABLE (SIREAD tracking, abort and retry) prevents it.
 
 ### 1.8 Distributed Locks & Lease Stores
 
@@ -140,6 +148,8 @@
 40. How is a hot single item serialized?  
     Route updates to a single-partition queue with one dedicated worker.
 
+> **Key takeaway:** Long holds need leases not DB transactions: Redis SET NX PX (unsafe under GC pauses), DB reserved_until columns, or ZooKeeper/etcd ephemeral nodes; avoid OCC under high contention, SERIALIZABLE on hot write paths and distributed locks for single-DB work; order locks globally and serialize hot items through one queue worker.
+
 ## 2. Scaling Writes
 
 ### 2.1 Hardware & Vertical Scaling
@@ -169,6 +179,8 @@
 
 48. Bulk ingestion tuning?  
     Drop secondary indexes and FKs; rebuild afterwards.
+
+> **Key takeaway:** Do the write math (5k × 2KB = 10MB/s), know B-tree (~1k writes/s on disks) vs LSM (10k+/node, slower reads) vs columnar stores, and tune bulk ingestion via synchronous_commit off or dropping indexes temporarily.
 
 ### 2.3 Horizontal Sharding & Partition Keys
 
@@ -200,6 +212,8 @@
 56. Location tracking shedding example?  
     Drop updates within 15 seconds of a prior one.
 
+> **Key takeaway:** Partition by hashed high-cardinality ids not country, split columns vertically by access pattern (content, counters, analytics), use write queues for bursts (not steady deficits), and shed low-priority writes to protect availability.
+
 ### 2.6 Batching & Hierarchical Aggregation
 
 57. How does intermediate aggregation cut writes?  
@@ -224,6 +238,8 @@
 
 63. Hot-key splitting trade-off?  
     Read cost grows by factor k.
+
+> **Key takeaway:** Batch writes through intermediate or hierarchical aggregation, reshard with dual-write, backfill, verify and switch, and split hot keys into k sub-keys at k-times read cost.
 
 ## 3. Scaling Reads
 
@@ -257,6 +273,8 @@
 71. Functional vs geographic sharding?  
     Split by domain vs route to regional clusters near users.
 
+> **Key takeaway:** Reads are 10-100x writes: avoid repeated disk reads and joins with proper (leftmost-prefix) indexes and materialized views; a node tops out around 50-100k QPS, so add async or sync replicas and functional or geographic sharding.
+
 ### 3.4 Application Caching & Invalidation
 
 72. TTL invalidation trade-off?  
@@ -278,6 +296,8 @@
 
 77. What shouldn't be CDN-cached?  
     Private user-specific data like carts-near-zero hit rate.
+
+> **Key takeaway:** Pick cache invalidation by trade-off (TTL, write-through, event-driven write-behind, versioned keys), and use CDNs for shared content (200ms to <10ms) but never for private per-user data.
 
 ### 3.6 Read Failure Modes
 
@@ -311,6 +331,8 @@
 85. L7 LB WebSocket caveat?  
     Terminates TCP; needs explicit upgrade support.
 
+> **Key takeaway:** Stop stampedes with request coalescing, XFetch early refresh or background refresh; real-time systems have two hops (client protocol and server-side distribution); know TCP handshakes and that L4 LBs suit WebSockets while L7 needs upgrade support.
+
 ### 4.3 Client-Server Protocols
 
 86. Simple polling trade-off?  
@@ -337,6 +359,8 @@
 93. WebRTC infrastructure?  
     Signaling server, STUN for public IP, TURN relay for symmetric NAT.
 
+> **Key takeaway:** Polling is simple but wasteful, long polling (15-30s) adds latency for bursts, SSE is one-way with auto-reconnect and Last-Event-ID, WebSockets upgrade from HTTP, and WebRTC needs signaling plus STUN/TURN.
+
 ### 4.4 Server-Side Propagation (Hop 2)
 
 94. Consistent hashing push trade-off?  
@@ -362,6 +386,8 @@
 
 99. Why can't a DB transaction span services?  
     External APIs don't join local locks; long distributed locks cause queueing.
+
+> **Key takeaway:** Route pushes by consistent hashing (predictable owner, rebalancing pain) or pub/sub (stateless endpoints); detect zombies with heartbeats, replay from a stream buffer by sequence, order by partitioning on entity id; DB transactions can't span services.
 
 ### 5.2 Primitive Approaches & Failures
 
@@ -393,6 +419,8 @@
 107. How does history replay work?  
      Re-run workflow; activities return recorded results from History DB.
 
+> **Key takeaway:** Sagas pair each local step with a compensation, via choreography (loose, low visibility) or orchestration; durable engines like Temporal persist every transition, requiring deterministic workflow code and idempotent activities with history replay.
+
 ### 5.5 Managed Declarative Workflows
 
 108. Temporal vs Step Functions?  
@@ -414,6 +442,8 @@
 
 113. What is two-phase activity idempotency?  
      Record IN_PROGRESS, call API, mark COMPLETED; skip if completed.
+
+> **Key takeaway:** Temporal is code-driven vs managed Step Functions (256KB state, 1-year limit), Airflow is for batch ETL; version in-flight workflows with patched(), reset history with Continue-As-New, and make activities idempotent with IN_PROGRESS/COMPLETED records.
 
 ## 6. Handling Large Blobs & Object Storage
 
@@ -438,6 +468,8 @@
 
 119. S3 presigned vs CDN signed URLs?  
      S3 uses shared secrets at storage; CloudFront validates via public key at edges.
+
+> **Key takeaway:** Never proxy large uploads or store blobs in a DB; object storage gives 11 nines; presigned URLs are signed locally with HMAC and can enforce size and type, while CDN signed URLs validate at the edge with public keys.
 
 ### 6.3 Resumable & Chunked Upload/Download
 
@@ -466,6 +498,8 @@
 126. Why server-generated storage keys?  
      Prevent path traversal and overwrite exploits.
 
+> **Key takeaway:** Multipart uploads use upload ids and ETags with lifecycle cleanup of abandoned parts, Range requests resume downloads, S3 events update pending metadata with a reconciliation cron, uploads pass through a quarantine scan, and storage keys are server-generated.
+
 ## 7. Managing Long-Running Tasks
 
 ### 7.1 Two-Phase Async Request Flow
@@ -490,6 +524,8 @@
 132. Dedicated workers vs Lambda?  
      Dedicated for >15 min or GPU; Lambda scales to zero with 15-min limit and cold starts.
 
+> **Key takeaway:** Long tasks go async: create a pending job and return 202 with a JobID; Kafka is the high-scale default, SQS needs only job_id (256KB limit), BullMQ risks loss, and choose dedicated workers vs Lambda by duration and GPU needs.
+
 ### 7.3 Decision Triggers
 
 133. When go async?  
@@ -511,6 +547,8 @@
 
 138. What causes head-of-line blocking?  
      Mixing short and long jobs; use separate fast/slow queues and pools.
+
+> **Key takeaway:** Go async above ~5 seconds, detect crashed workers with heartbeats or visibility timeouts, redrive poison messages to a DLQ, dedupe submissions with idempotency keys, return 503 when queues overflow, and split fast vs slow queues against head-of-line blocking.
 
 ## 8. Decision Frameworks
 
@@ -550,5 +588,7 @@
 
 149. Shared frequently accessed downloads → ?  
      CDN signed URLs plus range requests.
+
+> **Key takeaway:** Know each pattern's failure modes and the decision map: pessimistic locks for hot multi-row decisions, OCC for low contention, SERIALIZABLE or a shared row for cross-row invariants, LSM for seek-bound writes, WebSockets with L4 + pub/sub for bidirectional, multipart above 50MB, CDN signed URLs with ranges for shared downloads.
 
 **Takeaway:** Match contention to conditional writes, locks, OCC, serializable, or leases; scale writes by engine, sharding, queues, and aggregation; scale reads by indexes, replicas, caches, and coalescing; use sagas, presigned URLs, and async jobs for multi-step, large, and long work.

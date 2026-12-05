@@ -1,15 +1,6 @@
 # Collaborative Document Editor - Google Docs - Review
 
-## Key Takeaways to Remember
-
-- **Eventual consistency**-strict consistency needs locking, which kills real-time editing (<100ms).
-- **OT sends every keystroke as an atomic op** with version, position, and type; batching breaks OT.
-- **Clients never talk directly**: server transforms, stores, and broadcasts operations.
-- **Cursors/presence are in-memory only**, cleared on WebSocket disconnect.
-- **Route each doc to one server via consistent hashing + Zookeeper**; rebuild state by replaying stored ops.
-- **Snapshots + version fence / sequence numbers** bootstrap clients without missing or double-applying edits.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -38,6 +29,8 @@
 
 8. Why model Edits separately from Document?  
    Lets the system track, order, apply changes incrementally-basis for OT, conflicts, undo.
+
+> **Key takeaway:** State concrete targets (under 100ms updates, capped editors per doc) since they justify WebSockets and in-memory per-doc state; choose eventual consistency over locking; entities are User, Document, Cursor and Edit.
 
 ### API
 
@@ -75,6 +68,8 @@
 
 19. When should cursor updates be broadcast?  
     Only when the cursor actually moves, reducing message volume.
+
+> **Key takeaway:** Server generates doc ids; separate update and cursor WebSocket messages; send full state on join; OT needs every keystroke as an immediate atomic op with version, position and type, routed through the server which transforms, stores and broadcasts; presence lives only in memory and updates on real moves.
 
 ### Deep Dives
 
@@ -114,6 +109,8 @@
 31. Why snapshot at all?  
     Future connections bootstrap efficiently instead of replaying every historical operation.
 
+> **Key takeaway:** On node failure rebuild state by replaying stored ops while Zookeeper reroutes clients (cursors are just re-sent); compact behind a version fence so no edits are lost, close the snapshot gap by replaying ops after its version, and keep eviction (RAM) separate from snapshotting (storage).
+
 ## My Answers
 
 ### High Level Design
@@ -138,6 +135,8 @@
 
 38. What happens when a WebSocket hangs up?  
     The disconnect is pushed to all connected users.
+
+> **Key takeaway:** A metadata service tracks documents, OT (or CRDTs) handles concurrency, transformed ops are persisted before broadcast, new clients load ops from the DB, and presence changes including disconnects are broadcast.
 
 ### Deep Dives
 
@@ -173,3 +172,5 @@
 
 49. How are deltas for very active cold documents served fast?  
     Keep recent N operations (say 100) in Redis.
+
+> **Key takeaway:** Consistent-hash documents to one Document Service via Zookeeper so a single node applies OT; queue ops during recovery, snapshot every N ops, evict/compact/archive cold docs to S3 with their last sequence number, and rehydrate by snapshot plus higher-sequence deltas (recent ops in Redis).

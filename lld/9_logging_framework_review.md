@@ -29,6 +29,8 @@
 9. Non-functional asks?  
    Low overhead on caller, never lose ordering per destination, thread safe.
 
+> **Key takeaway:** Requirements: severity levels with a minimum filter, multiple pluggable destinations, replaceable format, global config access, thread safety, low caller overhead, and per-destination ordering.
+
 ## Classes
 
 10. Core classes?  
@@ -52,6 +54,8 @@
 16. Interfaces vs concrete?  
    LogFormatter and LogDestination interfaces; Console, File, Database concrete.
 
+> **Key takeaway:** Level is data, not a class per level; each destination owns its formatter and lock; only LogManager is a singleton; formatter and destination are interfaces.
+
 ## Public API
 
 17. Logger API?  
@@ -73,6 +77,8 @@
 
 22. LogManager.get?  
    Always the same Logger.
+
+> **Key takeaway:** Levels are numeric (DEBUG 10 to ERROR 40), log writes to every destination with min_level at or below the entry's level, unknown levels raise, and LogManager.get always returns the same Logger.
 
 ## Patterns and Principles
 
@@ -97,6 +103,8 @@
 
 28. Where are locks?  
    One per destination.
+
+> **Key takeaway:** Chain of Responsibility, Strategy (formatter, destination) and Singleton; know when a simple loop beats a chain; flow is build entry, drop below min, dispatch, with one lock per destination.
 
 ## Extensibility
 
@@ -127,5 +135,7 @@
 
 36. How to test?  
    Inject Clock; in-memory destination collects strings; assert filtering by level.
+
+> **Key takeaway:** Per-destination formatters (plain default, JSON optional), async wrapper trades speed for possible loss on crash, rotate files, never let a failing destination crash the app, and test with an injected clock and in-memory destination.
 
 **Takeaway:** Level as data, destination owns formatter and lock, only manager is singleton.

@@ -1,15 +1,6 @@
 # File Storage Service - Dropbox - Review
 
-## Key Takeaways to Remember
-
-- **Split blobs (S3) from metadata (DB)**.
-- **Pre-signed URLs keep your servers out of the data path**.
-- **S3 multipart**: parts 1–10000, ETags, upload ID; parallel and resumable.
-- **Delta sync**: compare chunk-hash manifests and transfer only changed chunks.
-- **last_modified + is_deleted** make change discovery efficient.
-- **AP for uploads**; never trust client-provided user IDs.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -32,6 +23,8 @@
 
 6. Why model Client separately from User?  
    Each device tracks its own sync state, enabling per-device conflict and partial-sync handling.
+
+> **Key takeaway:** File uploads favor eventual consistency (AP) with sync under a minute; keep blobs in S3 and metadata in a DB, and model Client per device so each tracks its own sync state.
 
 ### API
 
@@ -57,6 +50,8 @@
 
 13. Sync Service vs File Service responsibilities?  
     Sync Service finds changed file identifiers; File Service generates pre-signed URLs.
+
+> **Key takeaway:** Paginate change lists with cursors, never trust client-sent user ids, use last_modified + is_deleted for change discovery, and serve downloads via pre-signed URLs so the service stays out of the data path (Sync Service finds changes, File Service signs URLs).
 
 ### Deep Dives
 
@@ -84,6 +79,8 @@
 21. Where is the chunk manifest stored?  
     Metadata service or database keyed by file ID, not S3.
 
+> **Key takeaway:** S3 multipart uses upload ids, part numbers 1-10000 and per-part ETags, enabling resumable and parallel uploads (~10k parts for 50GB at 5MB); delta sync compares a chunk-hash manifest kept in the metadata DB and uploads only changed chunks.
+
 ## My Answers
 
 ### High Level Design
@@ -108,6 +105,8 @@
 
 28. What happens to server-deleted files?  
     The agent removes them locally.
+
+> **Key takeaway:** Simple uploads fail for large files; check location and permissions before signing download URLs; the sync agent watches OS file events, polls for remote changes, applies server deletes, and resolves conflicts last-write-wins.
 
 ### Deep Dives
 
@@ -137,3 +136,5 @@
 
 37. How is compression applied?  
     Selectively by file type; skip already-compressed images/videos to save CPU.
+
+> **Key takeaway:** Upload 50GB files via multipart with per-chunk pre-signed URLs, progress notifications, a completion call, backoff retries and MD5 checks against ETags; store chunk hash/size/order for resumability, sync only modified chunks, and compress selectively by file type.

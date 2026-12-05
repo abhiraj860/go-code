@@ -29,6 +29,8 @@
 9. Out of scope?  
    JavaScript rendering, indexing, ranking.
 
+> **Key takeaway:** Clarify seeds, link extraction, never revisiting a URL, depth and domain limits, parallel threads, politeness and robots rules, pluggable processing, and retries with timeouts.
+
 ## Classes
 
 10. Core classes?  
@@ -68,6 +70,8 @@
 20. URL normalization?  
    Lowercase host, drop fragment, default port, resolve relative, sort query.
 
+> **Key takeaway:** Frontier groups URLs per site with a next-allowed time; normalize and claim URLs in seen before queueing; cache robots rules per site; serve sites round-robin; normalize host, fragment, port, relative paths and query order.
+
 ## Patterns and Principles
 
 21. Which patterns?  
@@ -97,6 +101,8 @@
 27. Processors?  
    LinkCounter total, PagesPerSite counts.
 
+> **Key takeaway:** Strategy for processors with a queue + worker pool; worker loop is take, robots check, fetch, process, enqueue; per-site queues keep a slow site from blocking others while next_allowed enforces politeness.
+
 ## Trade-offs and Failures
 
 28. Billions of pages?  
@@ -118,5 +124,7 @@
 
 33. How to test?  
    Fake fetcher with an in-memory link graph; assert each URL once and robots respected.
+
+> **Key takeaway:** At scale shard by domain with a Bloom filter for seen and a durable frontier, dedupe by content hash, defend against traps with depth/length/per-site caps, retry with backoff, and test on a fake in-memory link graph.
 
 **Takeaway:** Claim URLs before queueing, per-site round-robin, cache robots rules.

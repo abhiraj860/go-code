@@ -28,6 +28,8 @@
 8. Polling latency and consistency?  
    Eventual, stale until poll; latency equals poll interval.
 
+> **Key takeaway:** Derived stores sync by dual writes (silent partial failures), polling (load, latency, missed hard deletes unless soft-deleted) or CDC, which reads row changes from the replication log with low source load and sub-second eventual consistency.
+
 ### 1.2 Under the Hood: How CDC Operates
 
 9. Why do databases keep a write-ahead log?  
@@ -59,6 +61,8 @@
 17. What are zero-downtime migration steps?  
     Enable CDC, snapshot backfill, replay CDC until lag is zero, cut over.
 
+> **Key takeaway:** CDC taps the WAL (Postgres logical decoding) or binlog (MySQL) with no app changes; events carry op, before/after, LSN for checkpoints and timestamp; derived copies can be rebuilt, lag is fine since the source stays truth; use it for warehouses and zero-downtime migrations (snapshot, replay to zero lag, cut over).
+
 ### 1.4 Anti-Patterns & When NOT to Use CDC
 
 18. What is CDC's "why vs what" gap?  
@@ -87,6 +91,8 @@
 
 26. Why not use CDC inserts for delayed jobs?  
     Consumers must manage timers, retries, recovery; use Temporal or Celery.
+
+> **Key takeaway:** CDC captures what changed, not why, so bulk updates or backfills would spam side effects; use the transactional outbox (event written in the same transaction, consumed idempotently by event_id) for emails/payments, raw CDC for search and warehouses, direct invalidation or TTLs for caches, and a job system for delayed work.
 
 ### 1.5 Decision Tree: CDC vs. Alternatives
 
@@ -117,6 +123,8 @@
 
 34. Why does Postgres inflate metric storage?  
     Headers, padding, strings, index tuples turn 16 bytes into 50–100 bytes per point.
+
+> **Key takeaway:** Decision rule: business intent -> outbox, derived projection -> CDC, else a job queue; metrics math (100k hosts × 5 metrics / 10s = 50k/s, 4.3B rows/day) breaks B-trees through random I/O (100-200 IOPS on HDD) and Postgres storage overhead.
 
 ### 2.2 Foundation Building Blocks
 
@@ -156,6 +164,8 @@
 46. What does block-level metadata enable?  
     Skipping blocks via min/max timestamps/values without decompressing.
 
+> **Key takeaway:** TSDBs are 10-100x faster: LSM sequential writes with compaction, delta-of-delta timestamps and Gorilla XOR floats (~1.37 bytes), time partitioning for cheap retention, Bloom filters, tiered downsampling (288x fewer points at 5-min) and block min/max metadata.
+
 ### 2.3 TSDB Data Model
 
 47. Tags vs fields?  
@@ -185,6 +195,8 @@
 
 54. Acceptable tag cardinality?  
     Low-to-medium, under 100k.
+
+> **Key takeaway:** Tags are indexed dimensions and fields are not; a series key is measurement + tag set with an in-RAM inverted tag index; queries prune partitions then intersect tags; cardinality is the product of tag values, so keep tags under ~100k and put high-cardinality data like user_id in fields or log engines.
 
 ## Part 3: Proximity Search & Spatial Indexing
 
@@ -222,6 +234,8 @@
 64. What does R*-tree improve and where is it used?  
     Minimizes overlap and perimeter; PostGIS GiST, SQLite, Oracle Spatial.
 
+> **Key takeaway:** A (lat, lon) B-tree can't preserve 2D proximity, so use a spatial index for candidates then exact Haversine filtering; know quadtrees (unbalanced), k-d/BKD trees (Elasticsearch), and R/R*-trees with overlapping MBRs (PostGIS GiST).
+
 ### 3.3 Approach 2: Encoded Keys & Space-Filling Curves
 
 65. Why encoded keys for moving points?  
@@ -245,6 +259,8 @@
 71. How is the boundary problem solved?  
     Query the 3×3 grid of 9 cells, then post-filter by Haversine.
 
+> **Key takeaway:** Fast-moving points use encoded 1D keys on B-trees: Geohash interleaves bits into a Z-order Base32 string (level 6 ≈ 1.2×0.6 km), queried by prefix or Redis GEO ZSETs, with the boundary problem solved by searching the 3×3 neighbours and post-filtering.
+
 72. How does Google S2 work?  
     Projects Earth onto 6 cube faces with a Hilbert curve; 64-bit cell IDs.
 
@@ -265,6 +281,8 @@
 
 78. How are H3 neighbors found?  
     O(1) kRing grid math, queried via WHERE h3_index IN (...).
+
+> **Key takeaway:** Google S2 maps Earth onto cube faces with a Hilbert curve for near-equal cells (MongoDB 2dsphere); Uber H3 uses hexagons with equidistant neighbours and O(1) kRing lookups for dispatch and surge heatmaps.
 
 ### 3.4 Spatial Architecture Decision Matrix
 
@@ -307,6 +325,8 @@
 89. Can standard Bloom filters delete?  
     No; use Counting Bloom Filters with 4-bit counters.
 
+> **Key takeaway:** Use trees for polygons and containment, cell keys for cheap moving-point updates; Bloom filters give no false negatives (m = −n ln p / ln²2, k = m/n ln 2, ~1.2GB for 1B at 1%), suit crawler dedup and cache guarding, and need counting variants to delete.
+
 ### 4.3 Count-Min Sketch
 
 90. What does Count-Min Sketch estimate?  
@@ -329,6 +349,8 @@
 
 96. Other CMS use?  
     LFU cache eviction.
+
+> **Key takeaway:** Count-Min Sketch estimates stream frequencies as an upper bound (min across rows, w = e/ε, d = ln 1/δ), and pairs with a min-heap for Top-K or drives LFU eviction.
 
 ### 4.4 HyperLogLog
 
@@ -354,6 +376,8 @@
 
 103. Fixed-width vs exponential buckets?  
      Fixed fails across orders of magnitude; exponential suits latency (Prometheus).
+
+> **Key takeaway:** HyperLogLog estimates unique counts from leading-zero runs with harmonic means (Redis: 12KB, ~1% error); approximate quantiles with exponential buckets since exact p99 requires storing everything.
 
 ### 4.6 Comparative Matrix
 
@@ -381,6 +405,8 @@
 
 110. How is Hamming distance computed?  
      XOR plus PopCount on binary vectors.
+
+> **Key takeaway:** HLL merges counts and Bloom filters power RocksDB/HBase; embeddings are dense vectors compared by L2 (magnitude + direction), cosine (angle, standard for text), dot product (fast) or Hamming (binary).
 
 ### 5.2 Nearest Neighbor Search: KNN vs. ANN
 
@@ -419,6 +445,8 @@
 121. Annoy's trade-off?  
      Fully immutable; adding vectors requires full rebuild.
 
+> **Key takeaway:** Exact KNN is O(N·D), so ANN trades a little recall (target 95%+) for speed: HNSW (O(log N), ~2x memory), IVF (less RAM, nprobe tuning), LSH (fast builds, lower recall) and Annoy (mmap, immutable).
+
 ### 5.4 Filtered Vector Search & Hybrid Search
 
 122. Why does post-filtering fail?  
@@ -443,6 +471,8 @@
 
 128. How are big HNSW rebuilds deployed?  
      Side-by-side rebuild, then atomic pointer swap; 100M vectors takes hours.
+
+> **Key takeaway:** Post-filtering can return nothing and pre-filtering scans, so prefer native filtered traversal; fuse BM25 and vectors with Reciprocal Rank Fusion; use hot/cold indexes, soft delete + insert for updates, and side-by-side rebuilds with atomic swaps.
 
 ### 5.6 Technology Selection & Production Guidelines
 
@@ -474,5 +504,7 @@
 
 137. Moving drivers' key trade-off?  
      O(1) cheap updates but requires 3×3 post-filter.
+
+> **Key takeaway:** Under 100M vectors use extensions (pgvector, Elasticsearch, Redis), above that Pinecone/Milvus/Qdrant; retrieve ~1,000 candidates then rerank; budget ~6KB per 1536-dim vector (~2x with HNSW), expect eventual consistency, and re-embed on model drift.
 
 **Takeaway:** Use CDC for derived copies and outbox for intent, LSM+Gorilla TSDBs with low-cardinality tags, cell keys for moving points, probabilistic sketches at scale, and HNSW/IVF for vectors.

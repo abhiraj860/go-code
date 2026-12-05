@@ -48,6 +48,8 @@
 14. ZooKeeper consistency and limits?  
     Sequential (ZAB); low write throughput, ZNodes under 1MB.
 
+> **Key takeaway:** Map needs to tech (Postgres for relations/ACID/geo/JSON, DynamoDB for managed KV, Cassandra for extreme writes, Flink for stateful streams, ZooKeeper for coordination) and know each one's consistency default and bottleneck.
+
 ## 2. API Gateway Layer
 
 ### 2.1 Request Lifecycle & Core Flow
@@ -72,6 +74,8 @@
 
 21. What responses should gateways cache?  
     Non-user-specific, high-frequency endpoint responses.
+
+> **Key takeaway:** An API Gateway is the single entry point: validate first, then middleware (auth, rate limits, SSL termination, tracing), routing, protocol translation (HTTP to gRPC), response transformation and caching of non-user-specific responses.
 
 ### 2.3 Scaling Topology & Ecosystem Selection
 
@@ -99,6 +103,8 @@
 
 28. When denormalize in Postgres?  
     Selectively, e.g., like_count on posts to avoid aggregation JOINs.
+
+> **Key takeaway:** Gateways scale statelessly behind load balancers and GeoDNS (Kong vs Tyk), and can be skipped for simple monoliths; in Postgres model many-to-many with composite-key join tables and denormalize selectively (like_count).
 
 ### 3.2 Indexing Deep Dive
 
@@ -128,6 +134,8 @@
 36. When does Postgres performance drop?  
     Working set exceeds RAM or tables exceed ~100M rows unpartitioned.
 
+> **Key takeaway:** Know Postgres indexes (GIN for full text/JSONB, GiST for PostGIS, covering INCLUDE, partial), the write path (WAL fsync at commit, every index adds cost), ~50k reads vs ~5k inserts per core, and the drop-off when the working set exceeds RAM or tables pass ~100M rows.
+
 ### 3.4 Concurrency Control, Isolation & Locking
 
 37. What does MVCC guarantee?  
@@ -151,6 +159,8 @@
 43. How does OCC work in Postgres?  
     Version column; UPDATE WHERE version matches; retry if 0 rows.
 
+> **Key takeaway:** MVCC keeps readers and writers from blocking; Read Committed allows non-repeatable reads and phantoms, Postgres Repeatable Read also blocks phantoms, Serializable needs app retries; use FOR UPDATE or OCC version columns for read-modify-write races.
+
 ### 3.5 Write Optimizations & Scaling
 
 44. Why batch inserts?  
@@ -170,6 +180,8 @@
 
 49. Read replica caveat?  
     Replication lag; must handle read-your-writes.
+
+> **Key takeaway:** Scale Postgres writes with batching, Kafka write offloading, table partitioning and Citus sharding; async replicas are fast with a loss window, sync are lossless but slower, and read replicas need read-your-writes handling.
 
 ## 4. DynamoDB
 
@@ -195,6 +207,8 @@
 55. Good monotonic sort key options?  
     Per-partition counters, UUID v7, Snowflake IDs, ULIDs.
 
+> **Key takeaway:** DynamoDB: 400KB items, 3-AZ Multi-Paxos with 2-of-3 quorum acks, partition key hashed for placement and sort key ordered; avoid timestamp sort keys in favour of counters, UUIDv7, Snowflake or ULIDs.
+
 ### 4.3 GSI vs LSI
 
 56. GSI vs LSI partition key?  
@@ -214,6 +228,8 @@
 
 61. Max GSIs and LSIs per table?  
     20 GSIs; 5 LSIs.
+
+> **Key takeaway:** GSIs can use any key, are eventual only, have their own capacity and can be added anytime (20 max); LSIs share the partition key and capacity, allow strong reads, cap at 10GB per key and must be defined at creation (5 max).
 
 ### 4.4 Data Access Operations
 
@@ -242,6 +258,8 @@
 
 69. DynamoDB transaction limit?  
     Up to 100 items, serializable isolation.
+
+> **Key takeaway:** Query not Scan; projections don't cut RCUs; eventual reads cost half of strong (leader-only, not on GSIs); 1 WCU = 1KB write/s; partitions cap at 3,000 RCU/1,000 WCU and split past 10GB; transactions cover up to 100 items.
 
 ### 4.6 Advanced Features
 
@@ -275,6 +293,8 @@
 77. What are seed nodes for?  
     Bootstrapping new nodes and preventing gossip isolation.
 
+> **Key takeaway:** DAX gives microsecond caching but no strong reads and staleness if writes bypass it; Streams provide item-level CDC; Cassandra uses keyspaces, last-write-wins, vnodes, gossip and seed nodes.
+
 ### 5.3 Replication & Consistency Levels
 
 78. NetworkTopologyStrategy vs SimpleStrategy?  
@@ -297,6 +317,8 @@
 83. What does compaction remove?  
     Superseded updates and purged tombstones.
 
+> **Key takeaway:** Use NetworkTopologyStrategy in production, QUORUM = N/2+1 and R + W > N for strong reads; Cassandra writes go commit log, memtable, SSTable, reads check memtable, Bloom filters and indexes, and compaction purges old versions and tombstones.
+
 ### 5.5 Fault Tolerance Mechanisms
 
 84. What is the Phi Accrual failure detector?  
@@ -318,6 +340,8 @@
 
 89. Ticketmaster seat schema?  
     PRIMARY KEY ((event_id, section_id), seat_id) plus denormalized section summary.
+
+> **Key takeaway:** Cassandra repairs itself with Phi Accrual detection, hinted handoff and read repair; design partitions to stay bounded (Discord added time buckets; Ticketmaster keys by event and section).
 
 ## 6. Redis
 
@@ -345,6 +369,8 @@
 
 96. What are hash tags?  
     {…} hashes only the inner string, co-locating keys for multi-key ops.
+
+> **Key takeaway:** Redis is single-threaded with I/O multiplexing; RDB snapshots vs AOF logs (everysec loses at most ~1s, MemoryDB for full durability); Cluster uses 16,384 CRC16 slots with MOVED redirects and hash tags to co-locate multi-key ops.
 
 ### 6.3 Data Structures & Patterns
 
@@ -387,6 +413,8 @@
 109. Native vs homegrown pub/sub?  
      Native: 2 hops; homegrown: 3 hops plus manual connections and heartbeats.
 
+> **Key takeaway:** Know Redis patterns: sampled LRU eviction, hot-key replicas, SET NX EX locks released via Lua (add fencing or etcd for safety), sorted-set leaderboards, INCR or ZSET rate limiters, GEOSEARCH, Streams with XAUTOCLAIM, and at-most-once (sharded) Pub/Sub.
+
 ## 7. Elasticsearch
 
 ### 7.1 Core Abstractions & Mappings
@@ -416,6 +444,8 @@
 116. What does PIT add?  
      Frozen snapshot so pagination stays consistent during indexing.
 
+> **Key takeaway:** Elasticsearch keyword fields match exactly while text fields are analyzed; it supports OCC via seq_no/primary_term, bool queries and BM25 scoring; avoid deep from/size and paginate with search_after plus PIT.
+
 ### 7.4 Cluster Node Roles
 
 117. Master vs data vs coordinating nodes?  
@@ -437,6 +467,8 @@
 
 122. Inverted index vs doc values?  
      Term → doc IDs for search; doc ID → value columnar for sort/aggregations.
+
+> **Key takeaway:** Know node roles (master, data, coordinating, ingest); each shard is a Lucene index of immutable segments (lock-free, compressible) where updates are soft delete + insert; inverted indexes serve search and doc values serve sorts and aggregations.
 
 ## 8. Apache Kafka
 
@@ -465,6 +497,8 @@
 129. Why a pull model?  
      Consumers pace themselves; fast producers can't overwhelm them.
 
+> **Key takeaway:** Kafka partitions are ordered append-only logs; keyed messages hash to a partition to keep per-key order, keyless ones use the sticky partitioner; one consumer per partition per group, so parallelism scales with partitions, and pull lets consumers set their pace.
+
 ### 8.3 Replication & Durability
 
 130. What happens when a leader fails?  
@@ -489,6 +523,8 @@
 
 136. How are poison messages handled?  
      Retry topic, then DLQ after N failures.
+
+> **Key takeaway:** Leader failure promotes an in-sync follower; choose acks 0/1/all by durability need; keep messages under ~1MB by pointing to S3; fix hot partitions with salting or compound keys; use idempotent producers and retry topics then DLQs.
 
 ## 9. Apache Flink
 
@@ -521,6 +557,8 @@
 143. What is a session window?  
      Dynamic window defined by an inactivity gap.
 
+> **Key takeaway:** Flink runs operator DAGs with heap or RocksDB state; prefer event time with watermarks, bounded out-of-orderness and allowed lateness, and know tumbling, sliding and session windows.
+
 ### 9.6 Architecture & Chandy-Lamport Checkpointing
 
 144. JobManager vs TaskManager?  
@@ -546,6 +584,8 @@
 
 149. What is a sequential ZNode?  
      Gets an auto-incremented 10-digit suffix.
+
+> **Key takeaway:** JobManager coordinates and TaskManagers work; Chandy-Lamport barrier checkpoints enable recovery by restoring state and rewinding offsets; ZooKeeper avoids DB or broadcast coordination, using persistent, ephemeral and sequential ZNodes.
 
 ### 10.3 Ensemble Roles & Quorum
 
@@ -577,6 +617,8 @@
 157. How does the ZooKeeper lock work?  
      Lowest sequential node holds lock; others watch next lower node.
 
+> **Key takeaway:** ZooKeeper ensembles of 3/5/7 tolerate minority failures (5 survives 2); a leader takes writes, watches are one-time, sessions time out in 10-30s, and election and locks use the lowest sequential ephemeral node with each watching only its predecessor.
+
 ### 10.6 ZAB Protocol
 
 158. ZAB phases?  
@@ -595,5 +637,7 @@
 
 162. What is smart routing?  
      Gateway routes viewers to collocated chat servers using ZooKeeper state.
+
+> **Key takeaway:** ZAB elects the highest-zxid leader and broadcasts atomically, guaranteeing sequential consistency; Kafka moved to KRaft to drop ZooKeeper's limits; etcd and Consul are alternatives; ZooKeeper state enables smart routing to co-located servers.
 
 **Takeaway:** Postgres by default, DynamoDB/Cassandra for scale-out keys and writes, Redis for speed, Elasticsearch for search, Kafka for logs, Flink for stateful streams, ZooKeeper for coordination-know each one's consistency model and bottleneck.

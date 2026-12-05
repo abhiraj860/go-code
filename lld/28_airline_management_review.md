@@ -35,6 +35,8 @@
 11. Out of scope?  
    Loyalty miles, baggage, real GDS integration.
 
+> **Key takeaway:** Clarify admin-managed flights, seat classes, search, seat selection, swappable class pricing, holds during payment so seats are never double-booked, booking and flight stages, crew overlap rules, and check-in.
+
 ## Classes
 
 12. Core classes?  
@@ -58,6 +60,8 @@
 18. Relationships?  
    Aircraft has many Seats; Flight uses one Aircraft and has one FlightSeat per Seat; Flight has many CrewMembers.
 
+> **Key takeaway:** Per-flight FlightSeat separates status from the physical Seat; crew own a calendar of flight windows; split admin AirlineOperations from user BookingService.
+
 ## Public API
 
 19. Two service APIs?  
@@ -79,6 +83,8 @@
 
 24. set_state?  
    Sets state, returns sorted booked passengers.
+
+> **Key takeaway:** hold refuses unknown or unavailable seats and fixes the price on the seat at hold time (later set_price affects only new holds); confirm only by the holder; set_state returns passengers to notify.
 
 ## Patterns and Principles
 
@@ -103,6 +109,8 @@
 
 30. Notify timing?  
    Copy passengers under lock; call listeners after release.
+
+> **Key takeaway:** Strategy for pricing/payment, Observer for flight changes, ISP split APIs; know the booking and flight state machines; one lock per seat and notify listeners only after releasing it.
 
 ## Extensibility
 
@@ -130,5 +138,7 @@
 
 37. What to test?  
    Two holds same seat; price fixed at hold after set_price.
+
+> **Key takeaway:** Demand pricing is an injected function, multi-leg trips hold all legs or none, aircraft can get calendars too, overbooking and refund policy are strategies, and test racing holds plus price fixed at hold.
 
 **Takeaway:** Per-flight seat status, price fixed at hold, notify after releasing lock.

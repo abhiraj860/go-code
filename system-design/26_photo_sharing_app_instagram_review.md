@@ -1,14 +1,6 @@
 # Photo Sharing App - Instagram - Review
 
-## Key Takeaways to Remember
-
-- **Upload latency ≠ delivery latency**; images <200ms, video start <1s via CDN.
-- **Hybrid feed**: fan-out on write for regular users, read-time merge for celebrities.
-- **Return media URLs, not files**.
-- **Direct-to-S3 multipart uploads** with server-driven completion.
-- **Viral content: request collapsing, origin shield, cache warming**.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -35,6 +27,8 @@
 7. What two entity kinds should social designs identify?  
    Content entities (users, posts, media) and relationship entities (follows, likes, comments).
 
+> **Key takeaway:** Separate upload latency from media delivery latency (the critical one: images under 200ms, video start under 1s via CDNs); entities are Users, Posts, Media and Follows, split into content and relationship entities.
+
 ### API
 
 8. Why must feed endpoints paginate?  
@@ -59,6 +53,8 @@
 
 14. How to clarify multi-table service boundaries?  
     Either direct DB access to both tables, or call other services via APIs.
+
+> **Key takeaway:** Always paginate feeds, use plural /follows, take identity from the JWT, model multiple media per post, return media URLs not bytes, index lookup columns like followerID for fan-out on read, and be explicit about service-to-table boundaries.
 
 ### Deep Dives
 
@@ -90,6 +86,8 @@
 22. What indexes support fan-out on read?  
     Followers on follower_id; Posts on user_id and creation_time.
 
+> **Key takeaway:** Handle unfollow in precomputed feeds (lazy rebuild or ZREM), use S3 multipart for resumable large uploads, rely on CDN request collapsing and early cache warming against viral miss storms, keep metadata in a DB with media in S3, and index follows and posts for reads.
+
 ### Deep Dives
 
 23. What celebrity threshold is used?  
@@ -119,6 +117,8 @@
 31. How is upload completion tracked?  
     S3 event notifications trigger Lambda to mark post 'complete'.
 
+> **Key takeaway:** Fan-out on write to Redis sorted sets for regular users and on read for celebrities (100k+ threshold) merged at read; backfill ~100 posts on follow, mark feeds stale on failure, version feeds against follow races, batch bursty follows, and upload big videos with parallel pre-signed multipart chunks confirmed by S3 events.
+
 32. Why server-driven completion?  
     More reliable than trusting clients to report completion.
 
@@ -145,3 +145,5 @@
 
 40. What does the circuit breaker do under origin strain?  
     Serve slightly stale metadata rather than fail, favoring availability.
+
+> **Key takeaway:** Trust server-driven completion, serve multiple resolutions and adaptive bitrates chosen per device, use long TTLs for immutable media and origin shields, warm predictively on fast-rising views, coalesce metadata reads in Redis, lower bitrates under pressure, and serve stale metadata over failing.

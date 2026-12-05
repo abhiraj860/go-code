@@ -1,14 +1,6 @@
 # URL Shortener - Bitly - Review
 
-## Key Takeaways to Remember
-
-- **Short URLs must be unique; redirects <100ms**.
-- **Counter + Base62** (62^7 ≈ 3.5T codes); no hashing needed.
-- **201 for create, 302 with Location for redirect**.
-- **Three-tier caching: CDN → Redis (LRU) → DB**.
-- **Redis cuts redirect lookup from ~100ms to ~1ms**.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -34,6 +26,8 @@
 
 7. What does a User entity enable?  
    Custom aliases, per-user analytics, and access control.
+
+> **Key takeaway:** Short codes must be unique and redirects are the critical path (sub-100ms, synchronous); a single URLMapping entity avoids joins, with User enabling custom aliases, analytics and access control.
 
 ### API
 
@@ -80,6 +74,8 @@
 20. What is the three-tier caching strategy?  
     CDN (edge), Redis (application), Database (source of truth).
 
+> **Key takeaway:** Use path params, POST returns 201 and GET redirects with 302 + Location; generate codes from a counter encoded in Base62 (7 chars ≈ 3.5T, no hashing needed), and layer CDN, Redis (LRU, ~1ms) and DB as source of truth.
+
 ## My Answers
 
 ### High Level Design
@@ -109,3 +105,5 @@
 
 28. How are analytics kept with CDN caching?  
     Via CDN logs and edge workers.
+
+> **Key takeaway:** Validate URLs and alias availability, return existing short URLs for duplicate long URLs, keep the counter in Redis shared across servers, cache mappings so only misses hit the DB, scale redirects with CDN + Redis + multi-region, and keep analytics via CDN logs and edge workers.

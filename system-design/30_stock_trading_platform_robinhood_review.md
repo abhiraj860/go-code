@@ -1,15 +1,6 @@
 # Stock Trading Platform - Robinhood - Review
 
-## Key Takeaways to Remember
-
-- **Strong consistency for orders**; minimize expensive exchange connections.
-- **Persist order intent ('pending') before calling the exchange**.
-- **Write DB first, then notify** (CDC or outbox) to avoid contradictory states.
-- **Reject stale updates with sequence numbers / forward-only transitions**.
-- **SSE + symbol-partitioned pub/sub** for live prices.
-- **Separate market-data latency from execution latency**.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -32,6 +23,8 @@
 
 6. What are the three core entities?  
    Symbol, User, and Order.
+
+> **Key takeaway:** Exchange feeds are expensive so use one aggregator fanning out internally; orders need strong consistency via synchronous writes to one source of truth; quantify market data and execution latency separately; entities are Symbol, User and Order.
 
 ### API
 
@@ -60,6 +53,8 @@
 
 14. Why name terminal statuses explicitly?  
     'executed' or 'failed' show full lifecycle understanding.
+
+> **Key takeaway:** Use plural paths, push live prices over WebSockets/SSE, batch symbol fetches, use last-seen-id cursors, keep your own DB as order source of truth with full fields, update status from exchange responses, and name terminal states explicitly.
 
 ### Deep Dives
 
@@ -91,6 +86,8 @@
 22. How does the Order Service track order state?  
     Exchange publishes order updates over WebSocket.
 
+> **Key takeaway:** SSE needs sticky sessions or shared subscriptions; write final state before notifying (via CDC or outbox); allow only forward status transitions under concurrency; the Symbol Service streams exchange prices into a cache; the basic order flow records, submits and confirms.
+
 ### Deep Dives
 
 23. How are real-time prices delivered?  
@@ -117,6 +114,8 @@
 30. What order statuses exist?  
     pending, submitted, filled, failed.
 
+> **Key takeaway:** Price Processor partitions exchange data by symbol into Redis pub/sub, Symbol Services subscribe only to their users' symbols with smart routing and throttled <200ms updates, and orders live in a relational DB partitioned by userId for atomicity and read-your-writes.
+
 31. Why store 'pending' before submitting?  
     Documents intent; otherwise a crash leaves unknown outstanding exchange orders.
 
@@ -137,3 +136,5 @@
 
 37. What happens on client reconnect?  
     Sends last-known sequence; server replays from Kafka or queries DB.
+
+> **Key takeaway:** Store 'pending' before submitting to document intent, then record externalOrderId as 'submitted'; reconcile stuck orders with the exchange, reject out-of-order updates by sequence number, publish via outbox to Kafka by userId, and let clients drop stale sequences and replay on reconnect.

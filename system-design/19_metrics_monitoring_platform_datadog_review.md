@@ -1,15 +1,6 @@
 # Metrics Monitoring Platform - Datadog - Review
 
-## Key Takeaways to Remember
-
-- **Agents batch at the edge into partitioned Kafka**; TSDB, not Postgres, for 5M writes/sec.
-- **Separate read and write paths**.
-- **Rollups + stability-boundary caching** keep long-range dashboards fast.
-- **Flink with in-memory windows for critical real-time alerts**; polling for the rest.
-- **Broadcast state** pushes rule updates to all operators without restart.
-- **Cardinality caps enforced atomically** (INCR/Lua), never read-then-write.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -44,6 +35,8 @@
 9. How should alert rule creation be named?  
    POST /alerts/rules, nesting under the alerts domain.
 
+> **Key takeaway:** Dashboards tolerate eventual consistency (2s queries, alerts under 1 min); a Series is metric name + labels, alert rules are first-class; define response bodies, paginate large results and nest routes like POST /alerts/rules.
+
 ### High Level Design
 
 10. How does Kafka enable high-throughput ingestion?  
@@ -63,6 +56,8 @@
 
 15. Why store rules in a separate Alert DB?  
     Keeps the Alert Service stateless and independently scalable.
+
+> **Key takeaway:** Partitioned Kafka scales ingestion, a time-series DB (InfluxDB, VictoriaMetrics, TimescaleDB) beats Postgres for append-heavy writes, read and write paths scale separately, and a stateless polling Alert Service reads rules from its own DB.
 
 ### Deep Dives
 
@@ -87,6 +82,8 @@
 22. How are rules restored after a Flink crash? (conflict)  
     Takeaways: checkpoint snapshots rules with window buffers; My Answers: load active rules from Postgres first.
 
+> **Key takeaway:** Flink evaluates duration alerts in in-memory rolling windows; enforce cardinality caps atomically (Redis INCR or Lua) never read-then-write; isolate critical alerts, push rule updates via CDC as a broadcast stream, and restore rules from checkpoints.
+
 ## My Answers
 
 ### High Level Design
@@ -107,6 +104,8 @@
     Alert Evaluator polls rules from Postgres, queries TSDB, emits events on breach.
 
 ### Deep Dives
+
+> **Key takeaway:** Local agents batch metrics (5M/s down to ~50k req/s), Kafka adds durability and backpressure, the Query Service translates a PromQL-like DSL, writes must never drop while reads are sporadic, and the initial alerter polls TSDB.
 
 28. What rollup retention tiers are used?  
     Raw 10s for 2 days, 1-min for 2 weeks, 1-hour for 90 days.
@@ -135,6 +134,8 @@
 36. How are volatile-window entries refreshed?  
     Short TTL (say 30 seconds), no proactive invalidation.
 
+> **Key takeaway:** Tiered rollups (raw 10s for 2 days, 1-min, 1-hour) shrink long queries; cache dashboards in Redis by splitting stable history (long TTL beyond ~15 min) from a volatile fresh tail, with end-time-rounded keys and short TTLs.
+
 37. How is very late backfill data handled?  
     Invalidation event on Redis pub/sub expires matching keys.
 
@@ -161,6 +162,8 @@
 
 45. How is alerting made highly available?  
     Checkpointed state, alert events to Kafka first, notification retries and failover.
+
+> **Key takeaway:** Invalidate caches on late backfill; real-time alerting needs streaming (Flink as a second Kafka consumer) only for critical rules; apply rule changes via a broadcast topic with event-time effective_from; make ingestion and alerting HA with buffering, replication, idempotency and checkpoints.
 
 46. What is the HA principle?  
     Degrade freshness, not correctness; never lose in-flight data.
@@ -189,6 +192,8 @@
 54. What enforces cardinality at ingestion?  
     Postgres policy store (allowed labels, max series) plus Redis tracker.
 
+> **Key takeaway:** Degrade freshness not correctness and monitor with a separate watchdog; prioritize a small critical topic with compaction, overprovisioned consumers and a direct-alert circuit breaker; cardinality explodes with unique label combos, so enforce policies at ingestion via Postgres + Redis.
+
 55. What happens over the cap?  
     Drop and increment dropped_metrics, which triggers an alert.
 
@@ -206,3 +211,5 @@
 
 60. How is Redis cardinality state recoverable?  
     Periodic reconciliation with the Postgres Policy DB.
+
+> **Key takeaway:** Drop over-cap series and alert on dropped_metrics, balance strict vs loose policies, cache known series and policies locally, rate-limit new-series floods per instance, and reconcile Redis with the policy DB.

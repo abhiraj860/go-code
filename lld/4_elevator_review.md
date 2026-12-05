@@ -32,6 +32,8 @@
 10. Non-functional asks?  
    Low wait time, never move overloaded, safe under concurrent calls.
 
+> **Key takeaway:** Clarify hall calls with direction vs car calls, LOOK-style movement, a replaceable assignment rule, states including out of service, door handling, and no movement when overloaded.
+
 ## Classes
 
 11. Core classes?  
@@ -57,6 +59,8 @@
 
 18. Relationships?  
    Controller has many Elevators and one SchedulingStrategy; Elevator has one Car and one ElevatorState.
+
+> **Key takeaway:** Car owns physical facts (floor, door, load, stops), ElevatorState only decides direction, the scheduler sees a frozen ElevatorInfo snapshot, and the controller owns elevators plus one strategy.
 
 ## Public API
 
@@ -86,6 +90,8 @@
 26. Dispatcher.request order?  
    Idle elevators sorted by distance, then eid.
 
+> **Key takeaway:** Controller API is request/select/step/set_out_of_service; overload is computed; try_reserve sets the target under a lock and refuses if busy or overloaded; step is one tick of movement.
+
 ## Patterns and Principles
 
 27. Which patterns?  
@@ -113,6 +119,8 @@
 
 34. Emergency or fire mode?  
    Every elevator goes to ground, opens doors, refuses requests.
+
+> **Key takeaway:** State + Strategy patterns; schedule on read-only snapshots then reserve the real car; know SCAN vs LOOK; out of service and fire mode are reachable from any state.
 
 ## Concurrency
 
@@ -142,6 +150,8 @@
 42. Smarter scheduling later?  
    New SchedulingStrategy; nothing else changes.
 
+> **Key takeaway:** One lock per elevator; if the chosen car refuses try the next, else return None; zones or smarter scheduling are just a new rank strategy with the try-next loop unchanged.
+
 ## Trade-offs and Failures
 
 43. One tick does?  
@@ -154,5 +164,7 @@
 
 45. How to test?  
    Drive step() tick by tick; assert floor, door, target after each.
+
+> **Key takeaway:** Model time as discrete ticks (one action per tick), prevent starvation with LOOK plus aging, and test by stepping tick by tick and asserting floor, door, and target.
 
 **Takeaway:** Car owns facts, state decides direction, schedule on snapshots, reserve may refuse.

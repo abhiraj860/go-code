@@ -32,6 +32,8 @@
 10. Non-functional asks?  
    Correct order state, no partner double assignment, fast search.
 
+> **Key takeaway:** Clarify browse, single-restaurant cart, order with address and payment, restaurant accept/reject, partner assignment, order stages with notifications, and the invariant of no partner double assignment.
+
 ## Classes
 
 11. Core classes?  
@@ -54,6 +56,8 @@
 
 17. Relationships?  
    Restaurant has many MenuItems; Order has one Restaurant, one partner, many line items.
+
+> **Key takeaway:** Cart stores only item ids and quantities so prices are read from the menu at order time; Order runs its own stages and notifies observers.
 
 ## Public API
 
@@ -89,6 +93,8 @@
 27. assign_partner precondition?  
    Order ACCEPTED, no partner yet.
 
+> **Key takeaway:** place_order fails cleanly (empty cart, unknown item, payment failure) leaving the cart unchanged; discount stored once, payable computed; partner try_assign/release under the partner's own lock.
+
 ## Patterns and Principles
 
 28. Which patterns?  
@@ -120,6 +126,8 @@
 36. Partner matching?  
    Nearest free partner to restaurant via strategy; try_assign; next on refusal.
 
+> **Key takeaway:** Observer for status changes, Strategy for discount and payment; Order refuses illegal advances, releases the partner on delivery or cancel; reserve the partner before payment and keep an undo for every later failure.
+
 ## Concurrency
 
 37. Partner double-assignment?  
@@ -142,6 +150,8 @@
 42. Ratings?  
    Rating(order, target, stars) after DELIVERED; one per target per order.
 
+> **Key takeaway:** try_assign under the partner lock prevents double assignment; coupons are injectable discount strategies (percent, flat with minimum) and ratings are one per target per order after delivery.
+
 ## Trade-offs and Failures
 
 43. Restaurant never accepts?  
@@ -154,5 +164,7 @@
 
 45. What to test?  
    Payment failure leaves cart; cancel releases partner; illegal advance refused.
+
+> **Key takeaway:** Sweep stale PLACED orders on restaurant timeout, recompute ETA on each status change, and test that payment failure keeps the cart, cancel releases the partner and illegal advances are refused.
 
 **Takeaway:** Cart stores ids, price at order time, reserve partner before paying.

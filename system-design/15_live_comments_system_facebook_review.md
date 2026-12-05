@@ -1,15 +1,6 @@
 # Live Comments System - Facebook - Review
 
-## Key Takeaways to Remember
-
-- **<200ms feels live**; eventual consistency for comments.
-- **SSE over WebSockets** for one-way broadcast.
-- **Reconnect needs event IDs + Last-Event-ID replay** from a short-lived buffer.
-- **Redis pub/sub channel per video**; servers subscribe only for videos with viewers.
-- **Consistent hashing (vnodes, Zookeeper) on video ID**; only ~1/N viewers move.
-- **Cursor pagination by last comment ID** for append-heavy feeds.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -40,6 +31,8 @@
 
 8. Should userId come in the body for authenticated actions?  
    No; derive from JWT/session to prevent spoofing.
+
+> **Key takeaway:** Live comments need ~200ms latency with eventual consistency at 1M+ viewers and 1K+ comments/s; entities are User, Live Video and Comment; use cursor pagination and take userId from the token.
 
 ### High Level Design
 
@@ -78,6 +71,8 @@
 19. Who reconnects when a node fails with consistent hashing?  
     Only viewers whose video IDs map to the affected node.
 
+> **Key takeaway:** Poll with a last-seen cursor, cache recent comments per video, load the latest N on join; SSE needs event ids and server replay from Last-Event-ID (buffer in Redis, fall back to paginated GET); route viewers of a video to one server by consistent hashing and subscribe only to active videos.
+
 ## My Answers
 
 ### High Level Design
@@ -95,6 +90,8 @@
     Unnecessary load when no new comments and no true real-time updates.
 
 ### Deep Dives
+
+> **Key takeaway:** Store comments in DynamoDB (video id partition, timestamp sort) with timestamp-cursor pagination; naive 3-second polling works but wastes load and isn't truly real time.
 
 24. Why SSE over WebSockets for comments?  
     One-way server push, lighter, auto-reconnect, standard HTTP.
@@ -120,6 +117,8 @@
 31. Why route same-video viewers to one cluster?  
     Reduces topics each messaging instance subscribes to.
 
+> **Key takeaway:** SSE beats WebSockets for one-way push; monotonic timestamp+sequence event ids let any server replay from the shared DB, cap replay for long gaps, heartbeat every 15s, and use one Redis pub/sub channel per video with co-located viewers.
+
 32. What does decoupling delivery from persistence give?  
     Efficient, scalable real-time distribution.
 
@@ -143,3 +142,5 @@
 
 39. How are very hot videos handled?  
     Pin to high-capacity servers, opting out of consistent hashing.
+
+> **Key takeaway:** Decouple delivery from persistence; ZooKeeper holds the consistent-hash ring (~150 virtual nodes, ~1/N moves), drain gracefully on scale changes, detect removal via ephemeral nodes, ramp weights slowly, and pin very hot videos to big servers.

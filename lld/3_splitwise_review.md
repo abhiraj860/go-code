@@ -23,6 +23,8 @@
 7. Non-functional asks?  
    Exact money (no float), balances always consistent with history.
 
+> **Key takeaway:** Requirements: groups, equal/exact/percent splits that are easy to extend, per-person and per-group balances, debt simplification, and exact integer money with balances always matching history.
+
 ## Classes
 
 8. Core classes?  
@@ -52,6 +54,8 @@
 16. Expense not in any group?  
    Belongs to a default per-pair or no-group ledger; same Expense class.
 
+> **Key takeaway:** Store only history (expenses and settlements) and compute balances and transfers; SplitStrategy interface carries split behaviour, enums are just input.
+
 ## Public API
 
 17. SplitwiseService API?  
@@ -79,6 +83,8 @@
 
 24. When does simplify stop?  
    Everyone at zero.
+
+> **Key takeaway:** Money is integer cents with leftover units given to the first users; Expense validates shares sum to amount; balance = paid minus owed; greedy simplify settles largest creditor vs largest debtor.
 
 ## Patterns and Principles
 
@@ -115,6 +121,8 @@
 33. How does add_split use Expense?  
    Becomes normal add_expense; Expense still checks sum.
 
+> **Key takeaway:** Strategy for split types (OCP), settle-ups and edits are new entries never edits to history, lock per group on append, and every new split still passes Expense's sum check.
+
 ## Trade-offs and Failures
 
 34. Slow with many expenses?  
@@ -127,5 +135,7 @@
 
 36. What to test?  
    Rounding (100 / 3), percents not 100, simplify ends with all zero.
+
+> **Key takeaway:** Cache a running balance only as a deliberate optimisation; greedy simplify is not optimal (min transfers is NP-hard) but bounded to n-1; test rounding, bad percents, and all-zero after simplify.
 
 **Takeaway:** Store history only, compute balances, integer money, greedy debt simplification.

@@ -26,6 +26,8 @@
 8. Out of scope?  
    E-books, inter-library loans, payments online.
 
+> **Key takeaway:** Requirements: books with multiple copies, search by title/author/subject, borrow limits and due dates, late fees, reservations with notification, copy statuses, and role-based permissions.
+
 ## Classes
 
 9. Core classes?  
@@ -48,6 +50,8 @@
 
 15. Relationships?  
    Book has many BookCopies and a waitlist of members; Loan joins one copy and one member.
+
+> **Key takeaway:** Book is the title and owns its copies and waitlist, BookCopy is the physical item; permissions are a (role, action) data table checked in one place.
 
 ## Public API
 
@@ -80,6 +84,8 @@
 24. Search index?  
    Dicts title/author/subject -> books; criteria objects combine them.
 
+> **Key takeaway:** borrow picks the first available copy (due in 14 days) or joins the waitlist once; enforce a max active loan limit, late fee per day, and index search via dicts combined by criteria objects.
+
 ## Patterns and Principles
 
 25. Which patterns?  
@@ -104,6 +110,8 @@
 30. Two members borrow last copy?  
    Lock per Book around pick copy + mark BORROWED.
 
+> **Key takeaway:** Observer for reservations, Strategy for search; route returns through Book so the waitlist is always served (copy goes RESERVED or AVAILABLE), with a per-Book lock to stop races on the last copy.
+
 ## Extensibility
 
 31. Extension: cap late fee-how?  
@@ -121,5 +129,7 @@
 
 34. What to test?  
    Return with waiter -> RESERVED; late fee by days; limit reached.
+
+> **Key takeaway:** Make the fee policy injectable (per-day default, capped option), expire unclaimed reservations with a sweep, and test return-with-waiter, late fees and borrow limits.
 
 **Takeaway:** Title owns copies and waitlist; returns go through the title.

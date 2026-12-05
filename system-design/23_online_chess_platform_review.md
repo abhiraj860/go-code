@@ -1,15 +1,6 @@
 # Online Chess Platform - Review
 
-## Key Takeaways to Remember
-
-- **CP for game state**: pause rather than diverge; 200ms moves, 500K games.
-- **Ack a move only after durable commit**; recover via snapshot + replay.
-- **Tickless server-authoritative clocks** with capped RTT credit.
-- **Matchmaking in Redis buckets with atomic Lua claim** to avoid double matching.
-- **Avoid hot rating-bucket shards**; consistent hashing/leases for worker ownership.
-- **FEN for board state, ELO for matchmaking**.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -36,6 +27,8 @@
 7. Why store coordinates and timestamps on Move?  
    Coordinates replay/validate the game; timestamps enforce time controls and timeouts.
 
+> **Key takeaway:** Use measurable NFRs (200ms move propagation, 500K concurrent games) and choose CP (pause rather than diverge); store FEN on Game, ELO on Player for matchmaking, and coordinates plus timestamps on Move.
+
 ### API
 
 8. Why WebSockets for chess?  
@@ -57,6 +50,8 @@
 
 13. Where must leaderboard win/loss counts come from?  
     Player record fields updated on game end, or derived from games at query time.
+
+> **Key takeaway:** WebSockets for bidirectional moves, cursor pagination for leaderboards, explicit message types (ack, opponent move, clock, game end), in-memory game state written back every move, matchmaking on all criteria, and win/loss counts from player records or games.
 
 ### Deep Dives
 
@@ -84,6 +79,8 @@
 21. How is latency fairness handled?  
     Track RTT via rolling median or EWMA; credit estimated one-way latency per move.
 
+> **Key takeaway:** Avoid hot rating-bucket shards (add hash/region/time), assign workers via expiring leases on virtual shards so failover moves no data, ack moves only after a durable WAL, recover by snapshot + deterministic replay, use a tickless clock, and credit measured latency for fairness.
+
 ## My Answers
 
 ### High Level Design
@@ -105,6 +102,8 @@
 
 27. Why no special leaderboard caching initially?  
     Ratings only change when games end.
+
+> **Key takeaway:** Moves carry from, to and move number; the Game Service validates legality and turn and rejects invalid moves; basic matchmaking pairs PENDING DB requests within ±200 rating; the leaderboard is an indexed rating query needing no cache since ratings change only at game end.
 
 ### Deep Dives
 
@@ -135,6 +134,8 @@
 36. Why no distributed locks between matching workers?  
     One primary worker per shard; Lua claim serializes attempts.
 
+> **Key takeaway:** Scaled matchmaking keeps a Redis pool keyed by time control + rating bucket (100-point bands), widens on timeout, claims both players atomically with Lua, returns QUEUED then notifies via WebSocket, and sub-shards the hot middle by playerId hash with one worker per shard.
+
 37. How are both players routed to the same game server?  
     Session router reads ZooKeeper hash ring by gameId.
 
@@ -162,6 +163,8 @@
 45. Trade-off of commit-before-ack?  
     Move latency depends on Postgres commit; mitigate with group commit.
 
+> **Key takeaway:** Route both players to one server via a ZooKeeper hash ring with ephemeral registrations; validate, commit the move with clock state, then push; snapshots are optimizations over the Moves table, unique (gameId, moveNumber) blocks competing histories, clients reconcile via clientMoveId, and group commit offsets ack latency.
+
 46. Why use a monotonic server clock?  
     Wall clock adjustments won't corrupt game time.
 
@@ -185,3 +188,5 @@
 
 53. How are anomalies handled?  
     Flag games for review rather than real-time blocking.
+
+> **Key takeaway:** Use a monotonic server clock and credit about half the median RTT (sampled from heartbeats, capped at 200ms and 20% of think time), reset to conservative defaults on reconnect, accept that asymmetric paths can't be measured, and flag anomalies for review.

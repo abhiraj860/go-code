@@ -1,15 +1,6 @@
 # Food Review App - Review
 
-## Key Takeaways to Remember
-
-- **Pick consistency per feature**: reviews/votes eventual, payouts strong.
-- **Correctness lives in the DB** (unique constraints); **performance lives in Redis** (counters) + reconciliation.
-- **Exactly-once payouts = transactional outbox + provider idempotency key + reconciliation job**.
-- **Composite cursor (score, id)** with row-value comparison prevents skips and duplicates.
-- **Cache-aside with 30–60s TTL + jitter** for sub-500ms reads.
-- **Never expose payout endpoints publicly**; read thresholds from config.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -32,6 +23,8 @@
 
 6. Why model Payout separately from Review?  
    Track payment status independently and prevent duplicate payouts.
+
+> **Key takeaway:** Pick consistency per feature by the cost of staleness (votes eventual, payouts strong); sub-500ms reads and a 100:1 read ratio call for caches and replicas; Vote and Payout are separate entities for uniqueness and status tracking.
 
 ### API
 
@@ -58,6 +51,8 @@
 13. Why avoid hardcoded thresholds?  
     Business rules should change without a code deploy.
 
+> **Key takeaway:** Keep payout triggers internal, use one vote endpoint with a vote_type enum, return the aggregate rating with the list, back helpfulness sort with counts or a precomputed score, and keep thresholds in config not code.
+
 ### Deep Dives
 
 14. What must a composite-sort cursor contain?  
@@ -81,6 +76,8 @@
 20. What outcome do idempotency keys achieve?  
     Exactly-once business outcomes despite at-least-once delivery.
 
+> **Key takeaway:** Composite-sort cursors need score plus review id as tiebreaker; the transactional outbox reliably links state changes to published work without distributed transactions; payout-id idempotency keys give exactly-once outcomes over at-least-once delivery.
+
 ## My Answers
 
 ### High Level Design
@@ -102,6 +99,8 @@
 
 26. How are duplicate payouts prevented? (conflict)  
     HLD: unique constraint on review_id; deep dive: unique on review_id + threshold_level.
+
+> **Key takeaway:** Verify the user ordered the item, prevent duplicate reviews and votes with unique constraints, maintain precomputed average and count, define helpfulness as up minus down, and adjust counts in the same transaction as vote changes.
 
 ### Deep Dives
 
@@ -129,6 +128,8 @@
 34. How is payout success confirmed?  
     Provider webhook callback moves payout to SUCCESS.
 
+> **Key takeaway:** Separate correctness (Vote table with unique constraint) from performance (Redis INCR display counter) and reconcile periodically, falling back to the DB if Redis is down; payouts go PENDING -> PROCESSING -> SUCCESS via outbox, SQS and provider webhooks.
+
 35. What if the webhook never arrives?  
     Reconciliation every 15 min queries provider for payouts in PROCESSING over 10 min.
 
@@ -153,6 +154,8 @@
 42. Why do ties break pagination?  
     Postgres returns tied rows in nondeterministic order across requests.
 
+> **Key takeaway:** Reconcile stuck PROCESSING payouts by polling the provider, keep an immutable audit table, index (item_id, helpfulness_score, review_id), use cache-aside with jittered 30-60s TTLs, and remember ties make Postgres order nondeterministic.
+
 43. What is the composite sort key?  
     (helpfulness_score DESC, review_id DESC).
 
@@ -176,3 +179,5 @@
 
 50. How could review IDs in cursors be hidden?  
     Base64-encode the cursor tuple (cosmetic only).
+
+> **Key takeaway:** Paginate with row-value comparison on (score DESC, id DESC), stabilize results with a first-page timestamp instead of frozen snapshots, cache mainly the first page with cursor-based keys, cache the aggregate separately, and Base64 cursors only for cosmetics.

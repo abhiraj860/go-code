@@ -1,15 +1,6 @@
 # Distributed Cache - Redis - Review
 
-## Key Takeaways to Remember
-
-- **Cache NFRs: eventual consistency, <10ms get/set**; size by data (1TB) and throughput (100K rps).
-- **O(1) LRU = hashmap + doubly linked list**.
-- **Lazy deletion on GET is primary TTL expiry**; janitor is just a memory safety net.
-- **Consistent hashing moves ~1/N keys**; modulo hashing remaps almost everything; vnodes balance load.
-- **Prevent split-brain with quorum (N/2+1) or leases + fencing tokens**.
-- **Hot keys: suffix copies**; read one random copy, write all copies.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -32,6 +23,8 @@
 
 6. How does a distributed cache store data?  
    As key-value pairs; lookup by key is O(1).
+
+> **Key takeaway:** Distributed caches favor eventual consistency and under-10ms get/set; anchor sizing on total data and throughput, which drive node count and partitioning; it's O(1) key-value lookup.
 
 ### API
 
@@ -61,6 +54,8 @@
 14. What happens on LRU access and eviction?  
     Access moves node to head; eviction removes tail and its hashmap key together.
 
+> **Key takeaway:** TTL is an optional write field stored as a computed expiry; lazy deletion on read guarantees no stale reads while a janitor reclaims memory; LRU = hashmap + doubly linked list, evicting tail and key together.
+
 ### Deep Dives
 
 15. How does quorum election prevent split-brain?  
@@ -87,6 +82,8 @@
 22. How does a promoted replica catch up on missed writes?  
     Replay a write-ahead or change log from its last sync point.
 
+> **Key takeaway:** Quorum (N/2+1) prevents split-brain; consistent hashing moves ~1/N keys vs modulo's near-total reshuffle, virtual nodes balance load, hot keys get suffixed copies read at random, and promoted replicas catch up from a change log.
+
 ## My Answers
 
 ### High Level Design
@@ -108,6 +105,8 @@
 
 28. How do LRU operations stay O(1)?  
     References between hash table entries and list nodes.
+
+> **Key takeaway:** A cache is a hash table (collisions and resizing handled for you) storing value + expiry tuples; janitor trades CPU for memory; LRU needs both map and list linked by references for O(1).
 
 ### Deep Dives
 
@@ -138,6 +137,8 @@
 37. How much usable cache per 32GB instance?  
     About 24GB.
 
+> **Key takeaway:** Replicate asynchronously for write speed at the cost of staleness; detect primary failure via ZooKeeper/etcd leases, promote the least-lagged replica, block stale primaries with fencing epochs, and budget ~24GB usable per 32GB node.
+
 38. How many nodes for 1TB?  
     Roughly 50 nodes.
 
@@ -164,3 +165,5 @@
 
 46. Why adaptive hot-key promotion?  
     Only pay write amplification cost for keys that truly need it.
+
+> **Key takeaway:** Size by the dominant constraint (1TB storage needs ~50 nodes even though throughput needs 5); walk clockwise on the ring; keep hot-key metadata in a config service, write all suffixes, sum partial values on read, and promote/demote hot keys adaptively by threshold.

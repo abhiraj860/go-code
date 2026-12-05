@@ -23,6 +23,8 @@
 7. Out of scope?  
    Card payment, remote telemetry, combo offers.
 
+> **Key takeaway:** Requirements: slots with price and quantity, states (idle, has money, dispensing, out of service), dispense with change, cancel refunds, sold-out refusal, and operator restock/collect.
+
 ## Classes
 
 8. Core classes?  
@@ -49,6 +51,8 @@
 15. Interfaces vs concrete?  
    MachineState interface: Idle, HasMoney, Dispensing, OutOfService; pricing is a function.
 
+> **Key takeaway:** Each fact has one owner: Inventory owns stock, CashBox owns coins, Session owns balance and choice; MachineState interface with one class per state returning a Response.
+
 ## Public API
 
 16. VendingMachine API?  
@@ -73,6 +77,8 @@
 
 22. cancel?  
    Return balance, reset to 0.
+
+> **Key takeaway:** select checks in order (no money, unknown, sold out, not enough, dispense); in_stock is computed; dispensing reduces count, resets balance and returns change; cancel refunds the balance.
 
 ## Patterns and Principles
 
@@ -105,6 +111,8 @@
 31. Restock flow?  
    Only in OutOfService (maintenance) state; then back to Idle.
 
+> **Key takeaway:** State pattern swaps a small state object instead of if-chains (OCP, SRP); money before selection, Dispensing blocks actions, refuse the sale if exact change can't be made, restock only in maintenance.
+
 ## Concurrency
 
 32. Concurrency?  
@@ -133,5 +141,7 @@
 
 38. What to test?  
    Every button in every state; exact change; not-enough-money message.
+
+> **Key takeaway:** A single lock per button press suffices, pricing is an injectable function for happy hour, a jam refunds and goes OutOfService, State costs extra classes, and test every button in every state.
 
 **Takeaway:** State object drives behaviour; money before selection; stock computed; pricing injectable.

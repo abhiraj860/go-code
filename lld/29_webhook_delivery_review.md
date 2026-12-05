@@ -41,6 +41,8 @@
 13. Out of scope?  
    Customer dashboard UI, event schema registry.
 
+> **Key takeaway:** Requirements: endpoint registration by event type, non-blocking POST delivery, signed payloads with replay detection, retry on timeout/429/5xx only, dead letters, at-least-once with event ids, isolation, auto-disable, attempt records and secret rotation.
+
 ## Classes
 
 14. Core classes?  
@@ -62,6 +64,8 @@
 
 19. WebhookService API?  
    register(url, types) -> endpoint; publish_event(event); deliver_next(); replay(delivery_id); enable/disable(endpoint).
+
+> **Key takeaway:** One Delivery per subscribed endpoint per event with status and attempt records; failures are classified RETRYABLE vs PERMANENT.
 
 ## Methods
 
@@ -88,6 +92,8 @@
 
 27. Secret rotation?  
    Sign with both old and new secret during overlap; receiver accepts either.
+
+> **Key takeaway:** Each endpoint has its own lane served round-robin, failed jobs go to the back until out of attempts then dead-letter; HMAC over timestamp + body, receivers reject stale timestamps and seen ids, rotate by signing with both secrets.
 
 ## Patterns and Principles
 
@@ -118,6 +124,8 @@
 34. publish still works?  
    Yes, for direct sends.
 
+> **Key takeaway:** Pub-Sub fan-out, queue + workers and Circuit Breaker; split signer, sender and classifier; know the delivery state machine including replay from DEAD, and limit workers per endpoint lane.
+
 ## Trade-offs and Failures
 
 35. Why round-robin lanes?  
@@ -136,5 +144,7 @@
 
 39. How to test?  
    Fake sender returns 500/429/400; assert retry vs dead; fake clock for backoff.
+
+> **Key takeaway:** Round-robin lanes stop one bad customer starving others; exactly-once is impossible so rely on receiver dedupe; use an outbox for crash safety, sequence numbers for ordering, and test retry vs dead with a fake sender and clock.
 
 **Takeaway:** Per-endpoint lanes round-robin, classify and retry, dead letters, receiver dedupe.

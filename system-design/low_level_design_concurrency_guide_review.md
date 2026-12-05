@@ -51,6 +51,8 @@
 15. How do you get CPU-bound parallelism in Python?  
     Use `multiprocessing`.
 
+> **Key takeaway:** LLD concurrency is single-process shared memory: threads share heap and globals but keep their own PC, registers and stack; scheduling is nondeterministic and count++ is read-compute-write, so context switches cause races; know JS's event loop and Python's GIL (threads for I/O, multiprocessing for CPU).
+
 ### The Concurrency Primitive Toolbox
 
 16. What are atomics?  
@@ -92,6 +94,8 @@
 28. When do blocking queue put/get block?  
     put blocks when full (backpressure); get blocks when empty.
 
+> **Key takeaway:** Know the primitives: atomics (CAS, single variables only), mutexes for multi-field invariants and check-then-act, read-write locks, semaphores (release in finally) for throttling, condition variables that release the lock while waiting, and blocking queues for producer-consumer backpressure.
+
 ### Language Reference Matrix
 
 29. Java lock vs Go lock?  
@@ -117,6 +121,8 @@
 
 36. Atomic integer in Java, Go, C++?  
     AtomicInteger, sync/atomic, std::atomic.
+
+> **Key takeaway:** Know the language equivalents: Java synchronized/ReentrantLock, LinkedBlockingQueue, ConcurrentHashMap, AtomicInteger; Go sync.Mutex/RWMutex, buffered channels with select, sync.Map, sync/atomic; C++ std::mutex, shared_mutex, condition_variable, std::atomic.
 
 ### Categorization of Concurrency Problems
 
@@ -157,6 +163,8 @@
 47. Example of read-modify-write loss?  
     Two deposits read the same balance; one write erases the other.
 
+> **Key takeaway:** Classify problems as correctness (locks, atomics, confinement), coordination (queues, wait/notify, actors) or scarcity (semaphores, pools); spot check-then-act races (rate limiter, singleton, LRU size) and read-modify-write lost updates (+=, bank deposits).
+
 ### Five Solutions for Correctness
 
 48. What is coarse-grained locking?  
@@ -195,6 +203,8 @@
 59. Thread confinement examples?  
     Redis/Dragonfly key-space partitioning, Akka actors, per-thread DB connections.
 
+> **Key takeaway:** Coarse locks are simple but serialize everything (don't release early or split check and update across locks); read-write locks help read-heavy loads; fine-grained locks need sorted acquisition order to avoid deadlock; CAS loops only fit single variables; thread confinement removes synchronization entirely.
+
 ### Correctness Decision Tree
 
 60. No concurrent shared mutable state-what's needed?  
@@ -222,6 +232,8 @@
 66. What's wrong with sleep-polling?  
     Adds artificial latency, e.g., up to 100ms with sleep(0.1).
 
+> **Key takeaway:** Decision ladder: no shared mutable state needs nothing, single variable uses atomics, >90% reads use RW locks, many independent resources use fine-grained ordered locks, otherwise a coarse mutex; never busy-wait or sleep-poll.
+
 ### Shared State Coordination
 
 67. Why test predicates in a while loop?  
@@ -241,6 +253,8 @@
 
 72. What is the poison pill pattern?  
     Sentinel object; worker re-enqueues it for peers and terminates.
+
+> **Key takeaway:** Always wait in a while loop (spurious wakeups), use separate not_full/not_empty conditions, bound queues for backpressure, and shut workers down via interrupts, poll timeouts with a shutdown flag, or poison pills.
 
 ### Message Passing Coordination: The Actor Model
 
@@ -266,6 +280,8 @@
 
 79. What happens when the burst queue is full?  
     Timed put fails; reject with HTTP 503.
+
+> **Key takeaway:** Actors give each entity a private mailbox processed sequentially, removing locks (chat rooms, game rooms, order books); offload slow work asynchronously and let a bounded queue absorb bursts, rejecting with 503 when full.
 
 ### Coordination Decision Tree
 
@@ -294,6 +310,8 @@
 86. Why use timeout-based acquisition?  
     Prevent threads hanging on pool exhaustion; fail fast with HTTP 503.
 
+> **Key takeaway:** Use bounded queues for handoffs and bursts, actors for many stateful entities, semaphores when limiting operations without handing out objects, and resource pools (pre-filled blocking queues with timed acquire) for reusable objects like DB connections.
+
 ### Four Scarcity Patterns
 
 87. Pattern 1: limiting concurrent operations?  
@@ -316,6 +334,8 @@
 
 93. What is adaptive pool sizing?  
     Expand under demand, contract when idle (e.g., HikariCP, pgbouncer).
+
+> **Key takeaway:** Scarcity patterns: semaphores cap concurrent operations, unit-based permits cap aggregate budgets, pools reuse expensive objects; work stealing balances uneven tasks (ForkJoinPool, Go scheduler), batching amortizes lock and network cost, and adaptive pools resize with demand.
 
 ### Scarcity Decision Tree
 
@@ -341,5 +361,7 @@
 
 100. Coarse or fine-grained locks by default?  
      Simple mutexes unless contention demands fine-grained; avoids deadlocks and premature complexity.
+
+> **Key takeaway:** Match tools to needs (unit permits, work stealing, adaptive pools), always bound queues, release locks in finally or context managers, use timed acquisition returning 503 on request paths, and default to simple mutexes until contention proves otherwise.
 
 **Takeaway:** Classify the problem-correctness (locks/atomics/confinement), coordination (queues/actors), or scarcity (semaphores/pools)-and always bound, time out, and release in finally.

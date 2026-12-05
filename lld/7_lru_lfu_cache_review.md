@@ -26,6 +26,8 @@
 8. Out of scope?  
    Persistence, distributed cache, write-back to DB.
 
+> **Key takeaway:** Fixed capacity, O(1) get and put, LRU evicts least recently used, LFU evicts fewest uses with oldest-use tie-break, eviction rule replaceable, and thread safe.
+
 ## Classes
 
 9. Core classes?  
@@ -47,6 +49,8 @@
 
 14. Cache API?  
    get(key) -> value | -1; put(key, value); keys() -> list.
+
+> **Key takeaway:** Cache owns values and capacity, the EvictionPolicy owns only order or counts; nodes form a doubly linked list behind a hashmap.
 
 ## Methods
 
@@ -76,6 +80,8 @@
 
 23. LFU get?  
    Move key from count c bucket to c+1; if c was min_count and bucket empty, min_count+1.
+
+> **Key takeaway:** LRU = hashmap + own doubly linked list (move to front on use, evict tail); LFU = key->count, count->ordered keys, and min_count which resets to 1 on insert and bumps when its bucket empties.
 
 ## Patterns and Principles
 
@@ -115,6 +121,8 @@
 33. TTL follow-up?  
    Store expiry with value; expired reads as missing.
 
+> **Key takeaway:** Strategy for eviction (SRP, OCP); put updates-and-touches or evicts the policy's victim then inserts; get needs the lock because it reorders, and sharding by key hash beats one big lock; TTL reads expired as missing.
+
 ## Trade-offs and Failures
 
 34. LRU vs LFU?  
@@ -127,5 +135,7 @@
 
 36. What to test?  
    Eviction order after mixed gets/puts; capacity 1; update existing key does not evict.
+
+> **Key takeaway:** LRU adapts fast while LFU keeps hot keys but old popular ones stick; handle capacity 0, and test eviction order, capacity 1, and that updating an existing key does not evict.
 
 **Takeaway:** Hashmap plus linked list; LFU min_count; reads lock too; policy picks victim.

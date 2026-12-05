@@ -1,15 +1,6 @@
 # ChatGPT - Review
 
-## Key Takeaways to Remember
-
-- **TTFT is the key LLM latency metric**; stream tokens over SSE.
-- **LLM systems are GPU-bound**; favor AP-a degraded response beats no response.
-- **Continuous batching** refills finished slots mid-flight; static batching waits on the longest generation.
-- **Dual-threshold batching**: run at max batch size OR max wait (~20ms), whichever first.
-- **Fairness by token/compute cost, not request count**; degrade free tier first.
-- **Control context cost** with rolling summaries plus prefix caching; LLMs are stateless.
-
-## Key Takeaways
+## Questions
 
 ### Requirements
 
@@ -33,6 +24,8 @@
 
 7. Why favor AP for AI serving?  
    A stale model or degraded node response beats no response at all.
+
+> **Key takeaway:** TTFT is the key latency metric so stream over SSE; GPUs are the scarce resource (batching, tiered queues); favor availability over consistency because a degraded answer beats none.
 
 ### Core Entities
 
@@ -58,6 +51,8 @@
 
 14. Why nest messages under chats?  
     Groups resources logically and fetches a conversation's context without over-fetching.
+
+> **Key takeaway:** Core entities are User, Chat and Message; use cursor pagination for frequently updated lists and nested resources like /chats/{chatId}/messages.
 
 ### High Level Design
 
@@ -105,6 +100,8 @@
 28. Why is request-count quota insufficient?  
     One long-context request can consume as much GPU as dozens of short ones.
 
+> **Key takeaway:** LLMs are stateless so every request carries prior messages (role field, last_message_at for sorting); batch on size OR timeout, prefer continuous batching (vLLM), cut cost with rolling summaries and prefix caching, and meter fairness by token cost not request count.
+
 ## My Answers
 
 ### High Level Design
@@ -129,6 +126,8 @@
 
 35. What are the caveats of sending the whole conversation?  
     Breaks past the context window and gets expensive since input tokens are billed per call.
+
+> **Key takeaway:** Keep a stateless Chat Service over Postgres separate from the GPU-bound Inference Service so each scales independently; building the prompt from the whole history eventually blows the context window and cost.
 
 ### Deep Dives
 
@@ -162,6 +161,8 @@
 45. What should happen when the queue gets too deep?  
     Backpressure: reject, defer, or degrade requests rather than unbounded latency.
 
+> **Key takeaway:** Stream tokens via SSE with workers publishing to pub/sub keyed by run id so the web tier stays stateless; propagate cancel signals, fail dropped streams cleanly, and put a request queue in front of GPUs for admission control and backpressure.
+
 46. Why is static batching wasteful for LLMs?  
     Requests finish at very different times; batch waits for the longest generation.
 
@@ -192,6 +193,8 @@
 55. What is the limitation of continuous batching?  
     Harder capacity planning; throughput depends on generation-length distribution in flight.
 
+> **Key takeaway:** Continuous batching refills finished slots each token step; batch size is capped by KV cache GPU memory and tuned on p95 inter-token latency; bucket prefill by prompt length, wait only ~10-20ms, and accept harder capacity planning.
+
 56. What signals should be monitored for continuous batching?  
     GPU utilization, active batch size, time-in-prefill-queue, not just requests/sec.
 
@@ -215,3 +218,5 @@
 
 63. What is the core cost-optimization trade-off?  
     Lower cost risks lower quality or forgetfulness; protect recent turns and key context.
+
+> **Key takeaway:** Monitor GPU utilization, active batch size and prefill queue time; enforce per-user token-cost quotas, give paid tiers priority and degrade free users first; prompt = system + summary + recent turns + new message, trading cost against forgetfulness.
