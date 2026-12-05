@@ -1,26 +1,25 @@
-class Product:
-    def __init__(self, name, size, extra):
-        self.name = name
-        self.size = size 
-        self.extra = extra
+import threading
 
-class ProductBuilder:
-    def __init__(self, name):
-        self.name = name
-        self.size = 0
-        self.extra = None
-
-    def set_size(self, size):
-        self.size = size
-        return self
+class Singleton:
+    _instance = None
+    _lock = threading.Lock()
     
-    def set_extra(self, extra):
-        self.extra = extra
-        return self
-
-    def build(self):
-        return Product(self.name, self.size, self.extra)
+    def __new__(cls):
+        if cls._instance is None:
+            with cls._lock:
+                if cls._instance is None:
+                    cls._instance = super().__new__(cls)
+                    cls._instance._initialised = False
+        return cls._instance
     
-    
-p = ProductBuilder("pizza").set_extra("cheese").set_size(10).build()
-print(p.name, p.size, p.extra) 
+    def __init__(self):
+        if self._initialised:
+            return 
+        self._initialised = True
+        self.booking = {}
+        
+s1 = Singleton()
+s1.booking["b1"] = "Hello there"
+s2 = Singleton()
+print(s1 is s2)
+print(s2.booking)
