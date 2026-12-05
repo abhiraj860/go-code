@@ -1,19 +1,23 @@
-import copy
+from abc import ABC, abstractmethod
 
-class Product:
-    def __init__(self, name):
-        self.name = name
-        self.tags = []
+class Item(ABC):
+    @abstractmethod
+    def cost(self):...
+    
+class Coffee(Item):
+    def cost(self):
+        return 100
+    
+class Decorator(Item):
+    def __init__(self, item):
+        self.item = item
         
-    def copy(self):
-        return copy.deepcopy(self)
+class Milk(Decorator):
+    def cost(self):
+        return self.item.cost() + 20
     
+class Sugar(Decorator):
+    def cost(self):
+        return self.item.cost() + 10
     
-p1 = Product("Abhiraj")
-p1.tags.append("X")
-p2 = p1.copy()
-p2.tags.append("Y")
-print(p1.tags, p2.tags)
-p3 = p2.copy()
-p3.tags.append("Abhiraj")
-print(p3.tags)
+print(Milk(Sugar(Coffee())).cost())
