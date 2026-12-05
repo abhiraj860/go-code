@@ -20,71 +20,118 @@
 6. Operator?  
    Restock and collect money.
 
+7. Out of scope?  
+   Card payment, remote telemetry, combo offers.
+
 ## Classes
 
-7. Core classes?  
+8. Core classes?  
    Product, Slot, Inventory, CashBox, Session, Response, MachineState, VendingMachine.
 
-8. What does Session hold?  
+9. What does Session hold?  
    Customer's money and choice.
 
-9. What do states return?  
+10. What do states return?  
    A Response.
 
-10. Design idea?  
+11. Design idea?  
    Each fact has one owner.
+
+12. Enums?  
+   Coin/Note (5, 10, 20, 50, 100), ResponseCode (OK, INSERT_MONEY, NEED, SOLD_OUT, UNKNOWN).
+
+13. Key fields?  
+   Product(code, name, price); Slot(code, product, count); CashBox(counts per denomination); Session(balance, selection).
+
+14. Relationships?  
+   Machine has one Inventory (many Slots), one CashBox, one Session, one current MachineState.
+
+15. Interfaces vs concrete?  
+   MachineState interface: Idle, HasMoney, Dispensing, OutOfService; pricing is a function.
+
+## Public API
+
+16. VendingMachine API?  
+   insert(amount) -> Response; select(code) -> Response; cancel() -> refund; restock(code, n); collect() -> cash.
 
 ## Methods
 
-11. in_stock?  
+17. in_stock?  
    Computed: code exists and count > 0.
 
-12. select check order?  
+18. select check order?  
    No money, unknown, out of stock, not enough, dispense.
 
-13. No money on select?  
+19. No money on select?  
    INSERT_MONEY.
 
-14. Not enough money?  
+20. Not enough money?  
    NEED with missing amount.
 
-15. On dispense?  
+21. On dispense?  
    Reduce count, reset balance, return change.
 
-16. cancel?  
+22. cancel?  
    Return balance, reset to 0.
 
 ## Patterns and Principles
 
-17. Which pattern?  
+23. Which pattern?  
    State.
 
-18. How does behaviour change?  
+24. How does behaviour change?  
    Swap a small state object, not ifs.
+
+25. SOLID shown?  
+   OCP: new state is a new class; SRP: CashBox owns coins, Inventory owns stock.
 
 ## State and Flow
 
-19. State flow?  
+26. State flow?  
    Idle, insert, has money, select, dispensing, idle.
 
-20. Out of service?  
+27. Out of service?  
    Refuses everything.
 
-21. Why is Dispensing a state?  
+28. Why is Dispensing a state?  
    Models dispensing time; blocks actions during a sale.
 
-22. Order rule?  
+29. Order rule?  
    Money first, then selection.
+
+30. Change-making when coins are short?  
+   Plan change from CashBox greedy; if impossible refuse sale (EXACT_CHANGE_ONLY) before dispensing.
+
+31. Restock flow?  
+   Only in OutOfService (maintenance) state; then back to Idle.
+
+## Concurrency
+
+32. Concurrency?  
+   One customer at a time; single lock around each button press is enough.
 
 ## Extensibility
 
-23. Extension: happy hour-how?  
+33. Extension: happy hour-how?  
    pricing(code, base_price) passed in; default returns base.
 
-24. HappyHour formula?  
+34. HappyHour formula?  
    base × (100 − pct) // 100.
 
-25. Can a plain function be pricing?  
+35. Can a plain function be pricing?  
    Yes.
+
+## Trade-offs and Failures
+
+36. Dispense jam?  
+   Refund, keep count, go OutOfService.
+
+37. State pattern cost?  
+   More classes; worth it once states have different rules.
+
+## Testing
+
+38. What to test?  
+   Every button in every state; exact change; not-enough-money message.
 
 **Takeaway:** State object drives behaviour; money before selection; stock computed; pricing injectable.

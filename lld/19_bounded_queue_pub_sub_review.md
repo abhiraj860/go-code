@@ -26,68 +26,106 @@
 8. Shutdown?  
    Clean.
 
+9. Out of scope?  
+   Persistence, network broker, partitions.
+
 ## Classes
 
-9. Core classes?  
+10. Core classes?  
    BoundedQueue, Message, Topic, Broker.
 
-10. BoundedQueue internals?  
+11. BoundedQueue internals?  
    Lock, not_full, not_empty.
 
-11. Topic internals?  
+12. Topic internals?  
    Log plus offsets.
+
+13. Key fields?  
+   BoundedQueue(capacity, items, lock, not_full, not_empty, closed); Topic(name, log, base_offset, offsets).
+
+14. Relationships?  
+   Broker has many Topics; Topic has a log and one offset per subscriber group.
+
+## Public API
+
+15. BoundedQueue and Broker API?  
+   put/offer(item, timeout), take/poll(timeout), close(); publish(topic, msg), subscribe(topic, group), poll(topic, group, max_n).
 
 ## Methods
 
-12. offer when full?  
+16. offer when full?  
    Returns false.
 
-13. poll when empty?  
+17. poll when empty?  
    Returns None.
 
-14. publish?  
+18. publish?  
    Returns offset 0, 1, ….
 
-15. subscribe start?  
+19. subscribe start?  
    Oldest kept offset; resubscribe no-op.
 
-16. Topic poll?  
+20. Topic poll?  
    Up to max_n messages; advances offset.
 
-17. trim?  
+21. trim?  
    Drops messages below slowest group's offset.
 
 ## Patterns and Principles
 
-18. Which patterns?  
-   Producer–Consumer and log-based Pub-Sub.
+22. Which patterns?  
+   Producer-Consumer and log-based Pub-Sub.
 
-19. Queue vs pub-sub delivery?  
+23. Queue vs pub-sub delivery?  
    Queue: one consumer per item; pub-sub: each subscriber.
+
+24. SOLID shown?  
+   SRP: queue only blocks/wakes; Topic only stores log and offsets.
+
+## State and Flow
+
+25. Shutdown semantics?  
+   close(): producers fail at once; consumers drain remaining items, then get None.
 
 ## Concurrency
 
-20. Both built on?  
+26. Both built on?  
    A monitor: lock plus condition variables.
 
-21. while or if around wait?  
+27. while or if around wait?  
    while.
 
-22. Why notify_all?  
+28. Why notify_all?  
    Safe with timeouts and shutdown; woken threads re-check.
 
-23. Offsets handed out where?  
+29. Offsets handed out where?  
    Under the topic lock.
 
 ## Extensibility
 
-24. Extension: filtered groups-how?  
+30. Extension: filtered groups-how?  
    subscribe(group, filter).
 
-25. Offset with filter?  
+31. Offset with filter?  
    Moves past every scanned message.
 
-26. Why?  
+32. Why?  
    So trim still works.
+
+## Trade-offs and Failures
+
+33. Delivery guarantee?  
+   Offset moved on poll is at-most-once; move after ack for at-least-once.
+
+34. Back-pressure?  
+   Bounded queue blocks producers; slow subscriber holds back trim, so cap log size.
+
+35. Why not a busy loop?  
+   Wastes CPU; condition variables sleep until signalled.
+
+## Testing
+
+36. How to test?  
+   Threads with timeouts; assert no lost or duplicate items; close wakes waiters.
 
 **Takeaway:** Monitor with while-wait; log per topic, offset per subscriber, trim to slowest.

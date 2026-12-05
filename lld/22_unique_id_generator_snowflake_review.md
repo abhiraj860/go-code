@@ -20,61 +20,100 @@
 6. Clock backwards?  
    Must be handled.
 
+7. Out of scope?  
+   Central counter service, UUID strings, guaranteed gap-free ids.
+
 ## Classes
 
-7. Core classes?  
+8. Core classes?  
    IdParts, Clock, SystemClock, SnowflakeGenerator.
+
+9. Key fields?  
+   SnowflakeGenerator(machine_id, last_ms, sequence, epoch, clock, lock).
+
+## Public API
+
+10. Generator API?  
+   next_id() -> int; decode(id) -> IdParts.
 
 ## Methods
 
-8. Layout?  
+11. Layout?  
    41 time + 10 machine + 12 sequence bits.
 
-9. Machine id range?  
+12. Machine id range?  
    0 to 1023, else ValueError.
 
-10. Same millisecond?  
+13. Same millisecond?  
    Sequence + 1.
 
-11. Sequence overflow?  
+14. Sequence overflow?  
    Wait for next millisecond; sequence 0.
 
-12. New millisecond?  
+15. New millisecond?  
    Sequence 0.
 
-13. Behind by ≤ 5 ms?  
+16. Behind by ≤ 5 ms?  
    Wait until last; continue that millisecond.
 
-14. Behind by more?  
+17. Behind by more?  
    Raise ClockMovedBackwardsError.
 
-15. decode?  
+18. decode?  
    Returns time, machine id, sequence.
+
+19. Custom epoch?  
+   Timestamp = now - epoch (e.g. service launch day) so 41 bits last longer.
+
+20. How long do 41 bits last?  
+   2^41 ms is about 69 years from the epoch.
+
+21. Why 41/10/12?  
+   1024 machines, 4096 ids per ms per machine, sign bit 0 so id stays positive.
 
 ## Patterns and Principles
 
-16. Which pattern?  
+22. Which pattern?  
    None named.
+
+23. SOLID shown?  
+   DIP: Clock injected so time is testable.
+
+## State and Flow
+
+24. next_id flow?  
+   Lock -> read clock -> handle backwards -> same ms seq+1 or new ms seq 0 -> compose bits.
 
 ## Concurrency
 
-17. How do threads coordinate?  
+25. How do threads coordinate?  
    A lock makes them take turns.
-
-## Trade-offs and Failures
-
-18. Why no clash between machines?  
-   Different machine ids.
-
-19. Why roughly sortable?  
-   Time in the high bits.
-
-20. Strictly ordered across machines?  
-   No; clocks differ.
 
 ## Extensibility
 
-21. Extension: fewer machines, more ids-how?  
+26. Extension: fewer machines, more ids-how?  
    Configurable machine_bits replaces hard-coded 10.
+
+## Trade-offs and Failures
+
+27. Why no clash between machines?  
+   Different machine ids.
+
+28. Why roughly sortable?  
+   Time in the high bits.
+
+29. Strictly ordered across machines?  
+   No; clocks differ.
+
+30. How are machine ids assigned?  
+   Config, or lease from ZooKeeper/etcd so no two share one.
+
+31. Id leaks info?  
+   Reveals creation time and volume; avoid for public ids if that matters.
+
+## Testing
+
+32. How to test?  
+   Fake clock: same ms 4097 calls waits; clock back 3 ms waits; back 10 ms raises.
 
 **Takeaway:** Time-machine-sequence bits, lock around generation, handle overflow and clock skew.

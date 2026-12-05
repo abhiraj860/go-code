@@ -23,59 +23,100 @@
 7. Size?  
    Of file or whole directory.
 
+8. Out of scope?  
+   Permissions, links, persistence to disk.
+
 ## Classes
 
-8. Core classes?  
+9. Core classes?  
    Node, File, Directory, EntryInfo, SearchCriterion, FileSystem.
 
-9. Why both are Node?  
+10. Why both are Node?  
    Size, search, delete, move treat them same.
 
-10. Where is a name stored?  
+11. Where is a name stored?  
    Only as parent's map key.
 
-11. Parent pointers?  
+12. Parent pointers?  
    None; normalize paths, walk from root.
+
+13. Key fields?  
+   File(content); Directory(children: dict name -> Node); FileSystem(root, lock).
+
+14. Relationships?  
+   Directory has many Nodes (Files or Directories); Composite tree.
+
+## Public API
+
+15. FileSystem API?  
+   mkdir(path); ls(path); write(path, data); append; read(path); rm(path); mv(src, dst); size(path); find(path, criterion).
 
 ## Methods
 
-12. mkdir?  
+16. mkdir?  
    Creates missing parents; false if file in the way.
 
-13. write false when?  
+17. write false when?  
    Parent missing or path is a directory.
 
-14. ls?  
+18. ls?  
    Sorted child names, or None.
 
-15. size?  
+19. size?  
    Computed: file length, directory sum.
 
-16. mv?  
+20. mv?  
    One key move between parent dicts.
 
-17. mv refused when?  
+21. mv refused when?  
    Into itself, src missing, parent missing, dst exists.
+
+22. rm?  
+   Remove key from parent; refuse root; directory removes whole subtree.
+
+23. Relative paths and ..?  
+   cwd + path, then normalize: drop ., pop on .., never above root.
 
 ## Patterns and Principles
 
-18. Which patterns?  
+24. Which patterns?  
    Composite, plus Strategy for search.
+
+25. SOLID shown?  
+   LSP: File and Directory both Node; OCP: new search criterion.
+
+## State and Flow
+
+26. mv flow?  
+   Normalize -> check not into itself -> find both parents -> move key.
+
+## Concurrency
+
+27. Concurrency?  
+   One lock for tree changes (simple); finer: lock path top-down.
 
 ## Extensibility
 
-19. Extension: search-how?  
+28. Extension: search-how?  
    find(path, criterion) returns sorted matching file paths.
 
-20. Criteria?  
+29. Criteria?  
    NameEndsWith, SizeAtLeast via matches(name, size).
 
-21. Unknown path in find?  
+30. Unknown path in find?  
    Returns empty list.
+
+31. Permissions?  
+   Node gets owner and mode; check on each op.
 
 ## Trade-offs and Failures
 
-22. Slow size?  
+32. Slow size?  
    Cached size updated along path to root.
+
+## Testing
+
+33. What to test?  
+   mv into own child refused; size of nested dirs; .. at root.
 
 **Takeaway:** Composite nodes, name as parent key, computed size, no move into itself.

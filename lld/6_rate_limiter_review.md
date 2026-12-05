@@ -17,70 +17,115 @@
 5. Concurrency requirement?  
    Correct under simultaneous requests.
 
+6. Out of scope?  
+   Billing, quota dashboards, abuse detection.
+
+7. Non-functional asks?  
+   Low latency per check, small memory per key, correct under concurrency.
+
 ## Classes
 
-6. Core classes?  
+8. Core classes?  
    RuleRegistry, LimitAlgorithm, UsageTracker, RateLimiter.
 
-7. What is a tracker?  
+9. What is a tracker?  
    Tiny counter per client plus endpoint.
 
-8. Who creates trackers?  
+10. Who creates trackers?  
    The algorithm, a factory-like step.
 
-9. How are rules changed?  
+11. How are rules changed?  
    Immutable, replaced whole.
+
+12. Key fields?  
+   Rule(limit, window, algorithm); UsageTracker(key, state, lock); RateLimiter(rules, trackers).
+
+13. Relationships?  
+   RateLimiter has a RuleRegistry and many trackers keyed by (client, endpoint); each tracker made by one algorithm.
+
+## Public API
+
+14. RateLimiter API?  
+   allow(client, endpoint, now) -> bool; set_rule(endpoint, rule).
 
 ## Methods
 
-10. Fixed window?  
+15. Fixed window?  
    Window = now // window; allow up to limit.
 
-11. Sliding log?  
+16. Sliding log?  
    Drop timestamps ≤ now − window; allow if under limit.
 
-12. Token bucket new key?  
+17. Token bucket new key?  
    Starts full.
 
-13. Token bucket refill?  
+18. Token bucket refill?  
    elapsed × rate, capped at capacity.
 
-14. Token bucket allow?  
+19. Token bucket allow?  
    If at least one token; take it.
+
+20. Leaky bucket?  
+   Queue drains at fixed rate; request allowed if queue not full. Smooth output.
+
+21. Sliding window counter?  
+   prev_count × overlap fraction + cur_count < limit. Near-exact, O(1) memory.
 
 ## Patterns and Principles
 
-15. Which pattern?  
+22. Which pattern?  
    Strategy for the algorithm.
+
+23. SOLID shown?  
+   OCP: new algorithm class; DIP: limiter depends on LimitAlgorithm interface.
+
+## State and Flow
+
+24. Request flow?  
+   Find rule -> get or create tracker -> tracker.allow(now) -> allow or reject.
 
 ## Concurrency
 
-16. How does each check stay correct?  
+25. How does each check stay correct?  
    Tracker checks and updates under its own lock.
 
-17. Per-key state?  
+26. Per-key state?  
    Every key has its own state.
 
 ## Extensibility
 
-18. Extension: free vs pro users-how?  
+27. Extension: free vs pro users-how?  
    ClientLimiter with make_limiter(client) per client.
 
-19. When is a client's limiter created?  
+28. When is a client's limiter created?  
    Once, on first call, under a lock.
 
 ## Trade-offs and Failures
 
-20. Fixed window weakness?  
+29. Fixed window weakness?  
    Burst allowed at window boundary.
 
-21. Sliding log trade-off?  
+30. Sliding log trade-off?  
    Exact but uses memory.
 
-22. Idle trackers leak memory?  
+31. Idle trackers leak memory?  
    Record last-used time and sweep.
 
-23. Interviewers test what here?  
+32. Interviewers test what here?  
    Knowledge of the core data structure.
+
+33. Rejected response?  
+   HTTP 429 with Retry-After and X-RateLimit-Remaining.
+
+34. Distributed limit?  
+   Counter in Redis, atomic INCR + EXPIRE or Lua script; local cache trades exactness for speed.
+
+35. Token vs leaky bucket?  
+   Token allows bursts up to capacity; leaky smooths to constant rate.
+
+## Testing
+
+36. How to test?  
+   Inject now; hit limit+1 at same time; move time past window; boundary burst.
 
 **Takeaway:** Per-key tracker with its own lock; know fixed, sliding, and token bucket.

@@ -20,68 +20,109 @@
 6. Trip stages?  
    Booked, started, completed, cancelled.
 
+7. Out of scope?  
+   Driver app, live tracking, payments.
+
 ## Classes
 
-7. Core classes?  
+8. Core classes?  
    Location, TimeWindow, RateCard, FareCalculator, Cab, CabInfo, strategy, Trip, CabService.
 
-8. Why calendar, not busy flag?  
+9. Why calendar, not busy flag?  
    Trips can be booked for later.
 
-9. Who locks the calendar?  
+10. Who locks the calendar?  
    Each cab, its own.
 
-10. CabInfo?  
+11. CabInfo?  
    Frozen snapshot with free(start, end).
+
+12. Enums?  
+   CabType (MINI, SEDAN, SUV), TripStatus (BOOKED, STARTED, COMPLETED, CANCELLED).
+
+13. Key fields?  
+   Cab(id, type, location, windows, lock); Trip(id, cab, rider, pickup, drop, window, fare, status).
+
+14. Relationships?  
+   CabService has many Cabs and Trips; Cab has many TimeWindows; Trip has one Cab.
+
+## Public API
+
+15. CabService API?  
+   book(rider, pickup, drop, start, end, type) -> trip_id | None; begin(id); complete(id); cancel(id).
 
 ## Methods
 
-11. clash?  
+16. clash?  
    Overlap including a buffer of 10.
 
-12. try_reserve?  
+17. try_reserve?  
    Clash check and append under a lock.
 
-13. book order?  
+18. book order?  
    Free cabs by distance to pickup, then cab id.
 
-14. Reservation refused?  
+19. Reservation refused?  
    Try the next cab.
 
-15. Fare?  
+20. Fare?  
    distance × rate, fixed at booking.
 
 ## Patterns and Principles
 
-16. Which pattern?  
+21. Which pattern?  
    Strategy for allocation.
 
-17. Strategy sees?  
+22. Strategy sees?  
    Copies; reservation may refuse.
+
+23. SOLID shown?  
+   OCP: new allocation strategy; SRP: Cab guards calendar, Trip runs stages.
 
 ## State and Flow
 
-18. begin?  
+24. begin?  
    BOOKED to STARTED.
 
-19. complete?  
+25. complete?  
    STARTED to COMPLETED.
 
-20. cancel?  
+26. cancel?  
    Only from BOOKED; returns window to cab.
 
-21. Other moves?  
+27. Other moves?  
    Return false.
+
+## Concurrency
+
+28. Two bookings race one cab?  
+   try_reserve does clash check + append under cab lock; loser tries next.
 
 ## Extensibility
 
-22. Extension: spread trips-how?  
+29. Extension: spread trips-how?  
    strategy.rank(free_infos, pickup) passed in.
 
-23. LeastBusy?  
+30. LeastBusy?  
    Sort by trip count, then cab id.
 
-24. Future trip location?  
+31. Future trip location?  
    New strategy using previous trip's drop-off.
+
+## Trade-offs and Failures
+
+32. Cancellation fee?  
+   Free before cutoff; after cutoff charge fixed fee via policy.
+
+33. Calendar scan slow?  
+   Keep windows sorted; binary search neighbours.
+
+34. Cab breaks down before trip?  
+   Release its windows; rebook trips on other cabs.
+
+## Testing
+
+35. What to test?  
+   Buffer of 10 makes near trips clash; cancel returns window.
 
 **Takeaway:** Cab calendars with buffer, decide on snapshots, trip runs its own stages.

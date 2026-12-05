@@ -17,68 +17,109 @@
 5. Dice?  
    Number and type configurable.
 
+6. Out of scope?  
+   Online play, betting, UI.
+
 ## Classes
 
-6. Core classes?  
+7. Core classes?  
    Player, TurnResult, Board, Dice, DiceSet, Game.
 
-7. What does Board know?  
+8. What does Board know?  
    Only snakes and ladders.
 
-8. What do dice do?  
+9. What do dice do?  
    Only roll.
 
-9. What does Game own?  
+10. What does Game own?  
    Turns and positions.
 
-10. Are snakes and ladders classes?  
+11. Are snakes and ladders classes?  
    No; plain maps.
 
-11. Where do positions live?  
+12. Where do positions live?  
    In Game, not Player.
+
+13. Key fields?  
+   Board(size, jumps: dict start->end); Player(id, name); Game(board, dice, players, positions, turn, winner).
+
+14. Relationships?  
+   Game has one Board, one Dice, many Players.
+
+15. Interfaces vs concrete?  
+   Dice interface: RandomDice, SequenceDice, MultiDice.
+
+## Public API
+
+16. Game API?  
+   play_turn() -> TurnResult | None; winner() -> player | None; position(player).
 
 ## Methods
 
-12. SequenceDice?  
+17. SequenceDice?  
    Returns rolls in order, cycling.
 
-13. play_turn returns?  
+18. play_turn returns?  
    Player, roll, position.
 
-14. After a win?  
+19. After a win?  
    play_turn returns None.
+
+20. Board validation?  
+   No jump on start or final cell; no cell both snake and ladder; snake head > tail; no cycle.
 
 ## Patterns and Principles
 
-15. Which pattern?  
+21. Which pattern?  
    Strategy for dice.
 
-16. Why SequenceDice?  
+22. Why SequenceDice?  
    Deterministic tests.
+
+23. SOLID shown?  
+   OCP: new dice type; SRP: Board knows jumps, Game knows turns.
 
 ## State and Flow
 
-17. Turn steps?  
+24. Turn steps?  
    Roll, try move, follow snake/ladder, check win.
 
-18. Overshoot result?  
+25. Overshoot result?  
    Stay put.
 
-19. Jumps per turn?  
+26. Jumps per turn?  
    One snake or ladder jump.
 
-20. Win condition?  
+27. Win condition?  
    Exactly reaching size.
+
+## Concurrency
+
+28. Concurrency?  
+   Single game loop; none needed. Online: one lock per game.
 
 ## Extensibility
 
-21. Extension: two dice-how?  
+29. Extension: two dice-how?  
    MultiDice sums each die's roll.
 
-22. Does Game change?  
+30. Does Game change?  
    No; only calls dice.roll().
 
-23. Extra turn on a 6?  
+31. Extra turn on a 6?  
    Don't advance index; better a TurnRule object.
+
+## Trade-offs and Failures
+
+32. Keep playing for 2nd, 3rd place?  
+   Remove winner from turn order; stop when one left.
+
+33. Why map, not Snake/Ladder classes?  
+   Same behaviour (jump); a class adds nothing.
+
+## Testing
+
+34. How to test?  
+   SequenceDice for overshoot, snake, ladder, exact win.
 
 **Takeaway:** Game owns positions, maps for jumps, dice as swappable strategy.

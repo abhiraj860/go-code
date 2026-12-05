@@ -23,64 +23,103 @@
 7. Key invariant?  
    Two packages never share a compartment.
 
+8. Out of scope?  
+   Courier app, payment, locker hardware.
+
 ## Classes
 
-8. Core classes?  
+9. Core classes?  
    Package, Compartment, CodeGenerator, CustomerNotifier, Assignment, LockerStation.
 
-9. What does Assignment join?  
+10. What does Assignment join?  
    Code, package, compartment.
 
-10. Why one Assignment?  
+11. Why one Assignment?  
    Decides once: collected or expired.
+
+12. Enums?  
+   Size (SMALL, MEDIUM, LARGE), CompartmentStatus (AVAILABLE, OCCUPIED, OUT_OF_SERVICE), AssignmentStatus (ACTIVE, COLLECTED, EXPIRED).
+
+13. Key fields?  
+   Compartment(id, size, package, lock); Package(id, size, customer); Assignment(code, package, compartment, expires_at, status).
+
+14. Relationships?  
+   LockerStation has many Compartments and Assignments; Assignment joins one code, package, compartment.
+
+## Public API
+
+15. LockerStation API?  
+   deposit(package, now) -> code | None; collect(code, now) -> package | None; expire_stale(now) -> int.
 
 ## Methods
 
-11. Compartment status?  
+16. Compartment status?  
    Computed: AVAILABLE if no package, else OCCUPIED.
 
-12. try_put?  
+17. try_put?  
    Takes compartment under a lock.
 
-13. deposit order?  
+18. deposit order?  
    Pick compartment, then claim a code.
 
-14. Code in use?  
+19. Code in use?  
    Call code generator again.
 
-15. Nothing fits?  
+20. Nothing fits?  
    Return None without using a code.
 
-16. collect works when?  
+21. collect works when?  
    Assignment active and now < expires_at.
 
-17. expire_stale?  
+22. expire_stale?  
    Expires the rest; frees compartments.
 
 ## Patterns and Principles
 
-18. Which pattern?  
+23. Which pattern?  
    None named; per-object lock plus hold-and-expire.
+
+24. SOLID shown?  
+   SRP: Compartment guards itself; DIP: code generator and notifier injected.
+
+## State and Flow
+
+25. Assignment flow?  
+   ACTIVE -> COLLECTED by code, or ACTIVE -> EXPIRED by sweep -> package returned.
+
+26. Out of service compartment?  
+   Skipped by deposit; can't be collected into.
 
 ## Concurrency
 
-19. Unique codes?  
+27. Unique codes?  
    Put-if-absent with retry.
 
-20. Compartment collisions?  
+28. Compartment collisions?  
    Each compartment locks itself.
 
 ## Extensibility
 
-21. Extension: notify customer-when?  
+29. Extension: notify customer-when?  
    After deposit, collect, and sweep.
 
-22. Notify timing rule?  
+30. Notify timing rule?  
    Only after the assignment has decided.
+
+31. Choose locker by location?  
+   Strategy over stations: nearest with a fitting free compartment.
 
 ## Trade-offs and Failures
 
-23. Brute-forcing codes?  
+32. Brute-forcing codes?  
    Wrong-attempt counter at start of collect; lock out.
+
+33. Return flow (customer sends back)?  
+   Same deposit with a return code; courier collects.
+
+## Testing
+
+34. What to test?  
+   Smallest fit; code collision retry; expired code refused.
 
 **Takeaway:** Per-compartment locks, put-if-absent codes, one record decides collect or expire.

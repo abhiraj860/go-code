@@ -23,73 +23,118 @@
 7. Concurrency?  
    Correct when adding while others run.
 
+8. Out of scope?  
+   Distributed scheduling, cron syntax parsing, UI.
+
 ## Classes
 
-8. Core classes?  
+9. Core classes?  
    Schedule, Task, Clock, QueueEntry, JobQueue, ScheduledJob, Scheduler, WorkerPool.
 
-9. What is a job?  
+10. What is a job?  
    What plus when.
 
-10. JobQueue?  
+11. JobQueue?  
    Min-heap by run_at.
+
+12. Enums?  
+   TaskStage (SCHEDULED, RUNNING, DONE, FAILED, CANCELLED).
+
+13. Key fields?  
+   Task(id, fn, priority, max_retries); ScheduledJob(task, schedule, run_at, version, stage, attempts).
+
+14. Relationships?  
+   Scheduler has one JobQueue, one Clock, one WorkerPool and many ScheduledJobs.
+
+## Public API
+
+15. Scheduler API?  
+   schedule(task, at, every=None) -> id; cancel(id) -> bool; reschedule(id, at); run_due(now).
 
 ## Methods
 
-11. schedule?  
+16. schedule?  
    Push (run_at, task_id, version) on heap.
 
-12. Rescheduling same id?  
+17. Rescheduling same id?  
    Bumps version; old entry ignored.
 
-13. cancel?  
+18. cancel?  
    Only while SCHEDULED; bumps version, CANCELLED.
 
-14. run_due?  
+19. run_due?  
    Pops entries due by now; skips stale versions.
 
-15. One-off task?  
+20. One-off task?  
    Becomes DONE.
 
-16. Recurring task?  
+21. Recurring task?  
    Pushed again at planned + every.
+
+22. Priority?  
+   Heap key (run_at, -priority, seq): due first, higher priority wins ties.
+
+23. Retry on failure?  
+   attempts + 1; if under max, push at now + backoff; else FAILED.
 
 ## Patterns and Principles
 
-17. Which patterns?  
+24. Which patterns?  
    Command for task, Strategy for schedule, queue + workers.
+
+25. SOLID shown?  
+   OCP: new Schedule rule; SRP: queue orders, workers run.
 
 ## State and Flow
 
-18. Why version numbers?  
+26. Why version numbers?  
    Avoid deleting from the heap; skip stale entries.
 
-19. Why planned + every?  
+27. Why planned + every?  
    No drift; missed runs caught up.
 
 ## Concurrency
 
-20. start_run checks?  
+28. start_run checks?  
    Version and stage atomically.
 
-21. Lock while running task?  
+29. Lock while running task?  
    No lock held.
 
-22. Idle workers polling?  
+30. Idle workers polling?  
    Condition variable signalled by add; wait until next run_at.
 
 ## Extensibility
 
-23. Extension: run N times-how?  
+31. Extension: run N times-how?  
    rule.next(planned) returns next time or None.
 
-24. None from rule?  
+32. None from rule?  
    Task becomes DONE.
 
-25. every=x still works?  
+33. every=x still works?  
    Yes, means Every(x).
 
-26. Times(n, period)?  
+34. Times(n, period)?  
    Exactly n runs, period apart.
+
+35. Task dependencies (DAG)?  
+   Count unmet parents; push when count hits 0; topo order.
+
+## Trade-offs and Failures
+
+36. Long task blocks workers?  
+   Per-task timeout; separate pools for long tasks.
+
+37. Crash loses schedule?  
+   Persist jobs; on start reload and push due ones.
+
+38. Missed many runs while down?  
+   Catch up all, or skip to next future run; make it a rule.
+
+## Testing
+
+39. How to test?  
+   Fake Clock; run_due at chosen times; assert run counts and stages.
 
 **Takeaway:** Version-stamped heap entries, next run from planned time, no lock while running.

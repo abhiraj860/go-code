@@ -23,65 +23,109 @@
 7. Concurrency?  
    Correct under multiple threads.
 
+8. Out of scope?  
+   Persistence, distributed cache, write-back to DB.
+
 ## Classes
 
-8. Core classes?  
+9. Core classes?  
    UsageList, EvictionPolicy, LruPolicy, LfuPolicy, Cache.
 
-9. What does the cache own?  
+10. What does the cache own?  
    Values and capacity.
 
-10. What does the policy own?  
+11. What does the policy own?  
    Only key order or counts.
+
+12. Key fields?  
+   Node(key, value, prev, next); UsageList(head, tail); Cache(capacity, map, policy, lock).
+
+13. Interfaces vs concrete?  
+   EvictionPolicy interface: LruPolicy, LfuPolicy, FIFOPolicy.
+
+## Public API
+
+14. Cache API?  
+   get(key) -> value | -1; put(key, value); keys() -> list.
 
 ## Methods
 
-11. LRU structure?  
+15. LRU structure?  
    Hashmap plus own doubly linked list.
 
-12. Can LRU use OrderedDict?  
+16. Can LRU use OrderedDict?  
    No, in base problem.
 
-13. LRU on use?  
+17. LRU on use?  
    Move entry to front.
 
-14. LRU when full?  
+18. LRU when full?  
    Evict the tail.
 
-15. keys() order?  
+19. keys() order?  
    Most to least recently used.
 
-16. LFU structure?  
+20. LFU structure?  
    key→count, count→keys in order, min_count.
 
-17. New LFU key?  
+21. New LFU key?  
    Resets min_count to 1.
+
+22. LFU tie-break?  
+   Within same count, least recently used (each count bucket is ordered).
+
+23. LFU get?  
+   Move key from count c bucket to c+1; if c was min_count and bucket empty, min_count+1.
 
 ## Patterns and Principles
 
-18. Which pattern?  
+24. Which pattern?  
    Strategy for eviction.
+
+25. SOLID shown?  
+   SRP: cache holds values, policy holds order; OCP: new policy class.
+
+## State and Flow
+
+26. put flow?  
+   Exists: update and touch. New: if full evict policy victim; insert; add to policy.
 
 ## Concurrency
 
-19. Why does get need the lock?  
+27. Why does get need the lock?  
    It changes the order.
+
+28. Better than one big lock?  
+   Shard into N segments by key hash, each with its own lock.
 
 ## Extensibility
 
-20. Extension: swappable eviction-interface?  
+29. Extension: swappable eviction-interface?  
    add(key), touch(key), evict() returns key.
 
-21. Extension policies?  
+30. Extension policies?  
    LRUPolicy (OrderedDict allowed) and FIFOPolicy.
 
-22. FIFOPolicy touch?  
+31. FIFOPolicy touch?  
    Does nothing.
 
-23. Cache vs policy in extension?  
+32. Cache vs policy in extension?  
    Cache stores values; asks policy which to evict.
 
-24. TTL follow-up?  
+33. TTL follow-up?  
    Store expiry with value; expired reads as missing.
+
+## Trade-offs and Failures
+
+34. LRU vs LFU?  
+   LRU adapts fast to change; LFU keeps hot keys but old popular keys stick.
+
+35. Capacity 0?  
+   put does nothing; get misses.
+
+## Testing
+
+36. What to test?  
+   Eviction order after mixed gets/puts; capacity 1; update existing key does not evict.
 
 **Takeaway:** Hashmap plus linked list; LFU min_count; reads lock too; policy picks victim.

@@ -32,61 +32,103 @@
 10. Check-in?  
    Boarding pass.
 
+11. Out of scope?  
+   Loyalty miles, baggage, real GDS integration.
+
 ## Classes
 
-11. Core classes?  
+12. Core classes?  
    Aircraft, Seat, FlightSeat, Flight, Booking, CrewMember, two services.
 
-12. Why FlightSeat per flight?  
+13. Why FlightSeat per flight?  
    Seat is physical; status belongs to one flight.
 
-13. Crew members own?  
+14. Crew members own?  
    Calendar of flight windows.
 
-14. Why two managers?  
+15. Why two managers?  
    Admin AirlineOperations; user BookingService.
+
+16. Enums?  
+   SeatClass (ECONOMY, BUSINESS, FIRST), FlightState, BookingStatus (PENDING, CONFIRMED, CANCELLED).
+
+17. Key fields?  
+   Flight(id, src, dst, dep, arr, aircraft, seats, state); FlightSeat(seat, passenger, price, status, lock); Booking(id, passenger, flight, seats, amount, status).
+
+18. Relationships?  
+   Aircraft has many Seats; Flight uses one Aircraft and has one FlightSeat per Seat; Flight has many CrewMembers.
+
+## Public API
+
+19. Two service APIs?  
+   AirlineOperations: add_flight, assign_crew, set_state, set_price. BookingService: search, hold, confirm, cancel, check_in.
 
 ## Methods
 
-15. hold None when?  
+20. hold None when?  
    Unknown seat or not AVAILABLE.
 
-16. When is price fixed?  
+21. When is price fixed?  
    At hold time, stored on seat.
 
-17. set_price affects?  
+22. set_price affects?  
    Only later holds.
 
-18. confirm?  
+23. confirm?  
    Only holding passenger; seat BOOKED.
 
-19. set_state?  
+24. set_state?  
    Sets state, returns sorted booked passengers.
 
 ## Patterns and Principles
 
-20. Which patterns?  
+25. Which patterns?  
    Strategy for pricing and payment, Observer for flight changes.
+
+26. SOLID shown?  
+   ISP: admin and user APIs split; OCP: pricing injected.
+
+## State and Flow
+
+27. Booking states?  
+   PENDING (hold) -> CONFIRMED (paid) -> CANCELLED (refund by policy); PENDING -> CANCELLED on timeout.
+
+28. Flight states?  
+   SCHEDULED -> DELAYED -> DEPARTED -> LANDED; CANCELLED from SCHEDULED or DELAYED; each change notifies.
 
 ## Concurrency
 
-21. FlightSeat lock?  
+29. FlightSeat lock?  
    One per seat.
 
-22. Notify timing?  
+30. Notify timing?  
    Copy passengers under lock; call listeners after release.
 
 ## Extensibility
 
-23. Extension: demand pricing-how?  
+31. Extension: demand pricing-how?  
    pricing(class, base, taken) passed in.
 
-24. DemandPricing?  
+32. DemandPricing?  
    base × (100 + pct × taken) // 100.
+
+33. Multi-leg trip?  
+   Itinerary holds several Bookings; hold all legs or none.
 
 ## Trade-offs and Failures
 
-25. Aircraft on two flights?  
+34. Aircraft on two flights?  
    Give Aircraft a calendar like CrewMember.
+
+35. Overbooking?  
+   Allow N extra confirmed beyond seats; bump at check-in with compensation.
+
+36. Refund policy?  
+   Strategy by time before departure and fare class.
+
+## Testing
+
+37. What to test?  
+   Two holds same seat; price fixed at hold after set_price.
 
 **Takeaway:** Per-flight seat status, price fixed at hold, notify after releasing lock.

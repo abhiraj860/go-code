@@ -17,70 +17,106 @@
 5. Concurrency?  
    Correct under multiple threads.
 
+6. Out of scope?  
+   Replication by default, network protocol, data types beyond strings.
+
 ## Classes
 
-6. Core classes?  
+7. Core classes?  
    Clock, Entry, Change, TransactionLayer, KeyValueStore, Session, ExpiryCleaner.
 
-7. What does the shared store hold?  
+8. What does the shared store hold?  
    Only committed data.
 
-8. What does a session hold?  
+9. What does a session hold?  
    Stack of change layers, one per transaction.
+
+10. Key fields?  
+   Entry(value, expires_at, version); TransactionLayer(changes: key -> value | TOMBSTONE); Session(store, layers).
+
+11. Relationships?  
+   KeyValueStore holds committed Entries; each Session has a stack of TransactionLayers over that store.
+
+## Public API
+
+12. KV API?  
+   set(key, value, ttl=None); get(key); delete(key); begin(); commit() -> bool; rollback() -> bool.
 
 ## Methods
 
-9. set with no transaction?  
+13. set with no transaction?  
    Writes base directly.
 
-10. delete inside a transaction?  
+14. delete inside a transaction?  
    Writes a tombstone.
 
-11. get order?  
+15. get order?  
    Layers top-down, then base.
 
-12. Tombstone read?  
+16. Tombstone read?  
    None.
 
-13. rollback?  
+17. rollback?  
    Pops top layer.
 
-14. commit?  
+18. commit?  
    Merges top layer into one below or base.
 
-15. No open transaction?  
+19. No open transaction?  
    commit and rollback return false.
 
-16. cleanup?  
+20. cleanup?  
    Removes expired keys from base.
 
 ## Patterns and Principles
 
-17. Which pattern?  
+21. Which pattern?  
    None named; layer stack.
+
+22. SOLID shown?  
+   SRP: store keeps committed data, session keeps pending; DIP: Clock injected.
 
 ## State and Flow
 
-18. Outer commit?  
+23. Outer commit?  
    Applied to store under one lock.
 
-19. Expiry check?  
+24. Expiry check?  
    Lazily on read, plus background cleaner.
 
 ## Concurrency
 
-20. Conflicting sessions?  
+25. Conflicting sessions?  
    Version per key; refuse commit if read key changed.
+
+26. Optimistic vs pessimistic?  
+   Here optimistic: read versions checked at commit. Pessimistic locks keys on first touch.
 
 ## Extensibility
 
-21. Extension: replicate to follower-how?  
+27. Extension: replicate to follower-how?  
    on_change(fn) called on real base changes.
 
-22. Transaction writes fire when?  
+28. Transaction writes fire when?  
    Only when committed into base.
 
-23. Rollback or missing delete?  
+29. Rollback or missing delete?  
    Fires nothing.
+
+## Trade-offs and Failures
+
+30. Persistence?  
+   Write-ahead log before applying; periodic snapshot; replay log after snapshot on start.
+
+31. Memory limit?  
+   Evict with LRU/LFU or refuse writes when full.
+
+32. Lazy expiry only?  
+   Expired keys never read stay in memory; background cleaner samples keys.
+
+## Testing
+
+33. What to test?  
+   Nested commit/rollback; tombstone hides base; fake clock for TTL.
 
 **Takeaway:** Committed store plus per-session layer stack; tombstones; lazy expiry.

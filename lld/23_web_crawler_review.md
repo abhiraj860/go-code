@@ -26,58 +26,97 @@
 8. Failures?  
    Retried with timeouts.
 
+9. Out of scope?  
+   JavaScript rendering, indexing, ranking.
+
 ## Classes
 
-9. Core classes?  
+10. Core classes?  
    Normalizer, Frontier, Fetcher, Extractor, RobotsCache, policies, processors, Crawler, pool.
 
-10. How is the frontier grouped?  
+11. How is the frontier grouped?  
    By site, with next-allowed time.
+
+12. Key fields?  
+   Frontier(site -> queue, next_allowed, seen); RobotsCache(site -> rules); Crawler(frontier, fetcher, processors, max_pages).
+
+13. Relationships?  
+   Crawler has one Frontier, Fetcher, Extractor, RobotsCache and many processors.
+
+## Public API
+
+14. Crawler API?  
+   crawl(seeds, max_pages, max_depth) -> visited count; add_processor(p).
 
 ## Methods
 
-11. Visited once guarantee?  
+15. Visited once guarantee?  
    Normalize and claim in seen before queueing.
 
-12. robots(site)?  
+16. robots(site)?  
    Cached per site; calls counted.
 
-13. Site serving order?  
+17. Site serving order?  
    Round-robin in first-seen order.
 
-14. Skip rules?  
+18. Skip rules?  
    Already seen, or disallowed path prefix.
 
-15. Stop?  
+19. Stop?  
    At max_pages.
+
+20. URL normalization?  
+   Lowercase host, drop fragment, default port, resolve relative, sort query.
 
 ## Patterns and Principles
 
-16. Which patterns?  
+21. Which patterns?  
    Strategy for processors, queue + workers.
+
+22. SOLID shown?  
+   OCP: new processor; SRP: Frontier orders, Fetcher fetches.
 
 ## State and Flow
 
-17. Worker loop?  
+23. Worker loop?  
    Take, robots check, fetch, process, queue links.
 
-18. Why per-site queues?  
+24. Why per-site queues?  
    Slow site doesn't block others.
+
+## Concurrency
+
+25. Worker concurrency?  
+   Pool of workers; seen claim and frontier take under locks; per-site next_allowed keeps politeness.
 
 ## Extensibility
 
-19. Extension: processing-how?  
+26. Extension: processing-how?  
    processors' process(url, links) per visited page.
 
-20. Processors?  
+27. Processors?  
    LinkCounter total, PagesPerSite counts.
 
 ## Trade-offs and Failures
 
-21. Billions of pages?  
+28. Billions of pages?  
    Shard by domain; shared seen or Bloom filter.
 
-22. Frontier at that scale?  
+29. Frontier at that scale?  
    A durable queue.
+
+30. Same content, different URL?  
+   Hash page content; skip if hash seen.
+
+31. Crawler traps?  
+   Max depth, max URL length, max pages per site.
+
+32. Fetch failure?  
+   Retry with backoff a few times; then drop and record.
+
+## Testing
+
+33. How to test?  
+   Fake fetcher with an in-memory link graph; assert each URL once and robots respected.
 
 **Takeaway:** Claim URLs before queueing, per-site round-robin, cache robots rules.

@@ -23,73 +23,115 @@
 7. Caller blocking?  
    Must not block caller.
 
+8. Out of scope?  
+   Email rendering engine, marketing campaigns, analytics.
+
+9. Non-functional asks?  
+   High throughput, non-blocking caller, at-least-once delivery.
+
 ## Classes
 
-8. Core classes?  
+10. Core classes?  
    Template, User, Channel, Registry, Delivery, Notification, RetryPolicy, queue, worker, events.
 
-9. Deliveries per notification?  
+11. Deliveries per notification?  
    One per channel.
 
-10. Delivery status?  
+12. Delivery status?  
    Each delivery has its own.
+
+13. Enums?  
+   ChannelType (EMAIL, SMS, PUSH), Priority (HIGH, NORMAL, LOW), DeliveryStatus (PENDING, SENT, FAILED).
+
+14. Key fields?  
+   Notification(id, user, type, template, params, priority); Delivery(id, nid, channel, status, attempts, ready_at).
+
+15. Preferences?  
+   UserPreferences(user, channels per type, quiet_hours).
+
+16. Relationships?  
+   Notification has one Delivery per chosen channel; Registry maps ChannelType -> Channel.
+
+## Public API
+
+17. NotificationService API?  
+   notify(user, type, params) -> nid; process(now) -> count; status(nid).
 
 ## Methods
 
-11. notify?  
+18. notify?  
    Creates deliveries, pushes to min-heap by ready time.
 
-12. Heap tie-break?  
+19. Heap tie-break?  
    Sequence number, insertion order.
 
-13. process(now)?  
+20. process(now)?  
    Handles deliveries ready by now, including retries.
 
-14. Retry delay?  
+21. Retry delay?  
    now + backoff × 2^(attempts−1).
 
-15. When FAILED?  
+22. When FAILED?  
    attempts == max_attempts.
 
-16. status(nid)?  
+23. status(nid)?  
    PENDING if any pending; SENT if all; else FAILED.
 
 ## Patterns and Principles
 
-17. Which patterns?  
+24. Which patterns?  
    Strategy for channels, Observer for events, queue + worker.
 
-18. Fast half?  
+25. Fast half?  
    Checks prefs, renders template, enqueues, returns.
 
-19. Slow half?  
+26. Slow half?  
    Worker sends, records, retries.
 
-20. Why compute notification status?  
+27. Why compute notification status?  
    Derived from deliveries; two copies would disagree.
+
+28. SOLID shown?  
+   OCP: new channel class; SRP: worker sends, service enqueues.
 
 ## State and Flow
 
-21. Delivery outcomes?  
+29. Delivery outcomes?  
    SENT on success; retry or FAILED on failure.
+
+30. Quiet hours?  
+   Non-urgent delivery's ready_at pushed to end of quiet window.
+
+## Concurrency
+
+31. Several workers?  
+   Heap pop under a lock; each delivery owned by one worker at a time.
 
 ## Extensibility
 
-22. Extension: fixed retry delay-how?  
+32. Extension: fixed retry delay-how?  
    retry.delay(attempts) passed in.
 
-23. Retry options?  
+33. Retry options?  
    ExponentialBackoff default, FixedDelay.
 
 ## Trade-offs and Failures
 
-24. Hard part?  
+34. Hard part?  
    Priority queue also holding retries until ready.
 
-25. Duplicate sends?  
+35. Duplicate sends?  
    Idempotency key per delivery.
 
-26. Crash?  
+36. Crash?  
    Durable queue; worker unchanged.
+
+37. Per-user rate limit?  
+   Rate limiter per (user, channel) before enqueue; drop or delay low priority.
+
+## Testing
+
+38. What to test?  
+   Fake channel that fails n times; assert retry times and final status.
 
 **Takeaway:** One delivery per channel, retry heap by ready time, status computed.

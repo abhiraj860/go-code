@@ -29,85 +29,130 @@
 9. Key invariant?  
    Driver never on two rides at once.
 
+10. Out of scope?  
+   Pooling, scheduled rides, driver payouts.
+
+11. Non-functional asks?  
+   Fast match, driver never double booked, location updates every few seconds.
+
 ## Classes
 
-10. Core classes?  
+12. Core classes?  
    Rider, Driver, DriverInfo, Ride, RideService, three strategies.
 
-11. Scarce resource?  
+13. Scarce resource?  
    The driver, guarding availability with a lock.
 
-12. DriverInfo?  
+14. DriverInfo?  
    Frozen snapshot: id, location, available.
 
-13. Who checks who acts?  
+15. Who checks who acts?  
    The Ride.
+
+16. Enums?  
+   RideStatus (REQUESTED, ACCEPTED, STARTED, COMPLETED, CANCELLED), VehicleType.
+
+17. Key fields?  
+   Driver(id, vehicle, location, available, rating, lock); Ride(id, rider, driver, pickup, drop, status, fare).
+
+18. Location?  
+   Location(lat, lng) value object with distance_to.
+
+19. Relationships?  
+   RideService has many Riders, Drivers, Rides; Ride has one Rider and one Driver.
+
+## Public API
+
+20. RideService API?  
+   estimate(pickup, drop) -> fare; request(rider, pickup, drop) -> ride_id | None; start/complete(driver, ride); cancel(rider, ride); rate(ride, by, stars).
 
 ## Methods
 
-14. estimate?  
+21. estimate?  
    50 + 10 × distance, computed on demand.
 
-15. Final fare?  
+22. Final fare?  
    Stored once at completion.
 
-16. Ride ids?  
+23. Ride ids?  
    R1, R2…, one per request call.
 
-17. Driver order tried?  
+24. Driver order tried?  
    Available drivers by distance, then driver id.
 
-18. Driver refuses?  
+25. Driver refuses?  
    Move to the next one.
 
 ## Patterns and Principles
 
-19. Which patterns?  
+26. Which patterns?  
    Strategy three times: matching, pricing, payment.
 
-20. Matching sees what?  
+27. Matching sees what?  
    Read-only copies; real driver may refuse.
+
+28. SOLID shown?  
+   OCP: matching, pricing, payment injected; SRP: Ride owns its stages.
 
 ## State and Flow
 
-21. Initial ride status?  
+29. Initial ride status?  
    Base problem: ACCEPTED; design card starts at requested.
 
-22. start?  
+30. start?  
    Only driver, from ACCEPTED, to STARTED.
 
-23. complete?  
+31. complete?  
    Only driver, from STARTED, to COMPLETED.
 
-24. cancel?  
+32. cancel?  
    Only rider, from ACCEPTED, to CANCELLED.
 
-25. What releases the driver?  
+33. What releases the driver?  
    Successful complete or cancel.
 
-26. Reserve driver before or after ride?  
+34. Reserve driver before or after ride?  
    Before building the ride.
+
+35. Payment and rating?  
+   complete -> pay with rider's method -> both can rate once.
 
 ## Concurrency
 
-27. How is double assignment prevented?  
+36. How is double assignment prevented?  
    Driver.try_reserve under a lock.
 
 ## Extensibility
 
-28. Extension: surge pricing-how?  
+37. Extension: surge pricing-how?  
    pricing.fare(distance) passed into RideService.
 
-29. Default pricing?  
+38. Default pricing?  
    StandardPricing, same as estimate.
 
-30. SurgePricing?  
+39. SurgePricing?  
    int(estimate × multiplier).
 
-31. Pricing change after request?  
+40. Pricing change after request?  
    Ride keeps pricing active at request time.
 
-32. Card's surge follow-up?  
+41. Card's surge follow-up?  
    Demand parameter on PricingStrategy plus surge class.
+
+## Trade-offs and Failures
+
+42. Nearest driver at scale?  
+   Geohash or quadtree index; search nearby cells, not all drivers.
+
+43. Driver rejects or times out?  
+   Release and offer to next driver.
+
+44. Payment fails after ride?  
+   Ride stays COMPLETED; mark payment due, retry later.
+
+## Testing
+
+45. What to test?  
+   Two riders race one driver; illegal transitions return false.
 
 **Takeaway:** Reserve driver first, ride owns its stages, fare stored at completion.

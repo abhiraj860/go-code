@@ -26,59 +26,100 @@
 8. Other?  
    Submission history; contest leaderboard by score, time.
 
+9. Out of scope?  
+   Problem authoring UI, plagiarism, discussions.
+
+10. Non-functional asks?  
+   Isolation, fair queue, fast submit response.
+
 ## Classes
 
-9. Core classes?  
+11. Core classes?  
    Problem, TestCase, LanguageSpec, Sandbox, Judge, Submission, queue, Contest, JudgeService, pool.
 
-10. How is a language modeled?  
+12. How is a language modeled?  
    Data: file name, compile and run commands.
+
+13. Enums?  
+   Verdict (PENDING, AC, WA, TLE, MLE, RE, CE), Difficulty (EASY, MEDIUM, HARD).
+
+14. Key fields?  
+   Problem(id, time_limit, memory_limit, tests); Submission(id, user, problem, lang, code, verdict, time); LanguageSpec(name, file, compile, run).
+
+15. Relationships?  
+   Problem has many TestCases; Contest has many Problems and Submissions; Submission has one Verdict.
+
+## Public API
+
+16. JudgeService API?  
+   submit(user, problem, lang, code) -> id; process(max_n); verdict(id); leaderboard(contest).
 
 ## Methods
 
-11. Sandbox count?  
+17. Sandbox count?  
    Sandbox.live counts created, not yet destroyed.
 
-12. judge sandbox rule?  
+18. judge sandbox rule?  
    One per submission; always destroyed in try/finally.
 
-13. Verdict precedence?  
+19. Verdict precedence?  
    CE, RE, TLE, MLE, WA; else AC.
 
-14. submit?  
+20. submit?  
    Records PENDING, enqueues; doesn't judge.
 
-15. process?  
+21. process?  
    Judges up to max_n queued, in order.
 
-16. leaderboard?  
+22. leaderboard?  
    Computed from submissions.
 
-17. Leaderboard order?  
+23. Leaderboard order?  
    Most solved, lowest first-AC time sum, name.
 
-18. Users without AC?  
+24. Users without AC?  
    Still appear.
 
 ## Patterns and Principles
 
-19. Which pattern?  
+25. Which pattern?  
    Queue + workers.
 
-20. Fast half vs slow half?  
+26. Fast half vs slow half?  
    Submit records; worker judges.
+
+27. SOLID shown?  
+   OCP: new language is data; DIP: Judge depends on Sandbox interface.
+
+## State and Flow
+
+28. Submission states?  
+   PENDING/QUEUED -> RUNNING -> final verdict; rejudge goes back to QUEUED.
+
+## Concurrency
+
+29. Many workers?  
+   Thread-safe queue; each submission taken by one worker; leaderboard computed, no shared counters.
 
 ## Extensibility
 
-21. Extension: weighted problems-how?  
+30. Extension: weighted problems-how?  
    scoring.score(solved) passed in.
 
-22. Scoring options?  
+31. Scoring options?  
    SolvedCount default; Points sums per-difficulty values.
 
 ## Trade-offs and Failures
 
-23. Rejudge?  
+32. Rejudge?  
    Reset to QUEUED, re-enqueue; leaderboard updates itself.
+
+33. Time and memory limits?  
+   Per test, enforced by sandbox (cgroups, timeouts); stop at first failing test.
+
+## Testing
+
+34. How to test?  
+   Fake sandbox returns chosen results; assert verdict precedence and sandbox.live == 0.
 
 **Takeaway:** Submit enqueues, worker judges in fresh sandbox, leaderboard computed.

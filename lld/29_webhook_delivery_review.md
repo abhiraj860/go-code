@@ -38,61 +38,103 @@
 12. Secret rotation?  
    Without missing deliveries.
 
+13. Out of scope?  
+   Customer dashboard UI, event schema registry.
+
 ## Classes
 
-13. Core classes?  
+14. Core classes?  
    Event, Endpoint, PayloadSigner, sender, classifier, RetryPolicy, Delivery, queue, service, pool.
 
-14. Deliveries per event?  
+15. Deliveries per event?  
    One per subscribed endpoint.
+
+16. Enums?  
+   DeliveryStatus (PENDING, SUCCEEDED, RETRYING, DEAD), FailureKind (RETRYABLE, PERMANENT).
+
+17. Key fields?  
+   Endpoint(id, url, secrets, types, enabled); Event(id, type, payload, time); Delivery(id, event, endpoint, attempts, next_at, status).
+
+18. Relationships?  
+   Event has one Delivery per subscribed Endpoint; Delivery has many attempt records.
+
+## Public API
+
+19. WebhookService API?  
+   register(url, types) -> endpoint; publish_event(event); deliver_next(); replay(delivery_id); enable/disable(endpoint).
 
 ## Methods
 
-15. publish?  
+20. publish?  
    One job per endpoint's own lane.
 
-16. deliver_next?  
+21. deliver_next?  
    Next non-empty lane round-robin; send front job.
 
-17. Failure with attempts left?  
+22. Failure with attempts left?  
    Back of its lane.
 
-18. Out of attempts?  
+23. Out of attempts?  
    Added to dead_letters.
 
-19. Receiver.receive?  
+24. Receiver.receive?  
    Processes each event id only once.
+
+25. Signing?  
+   HMAC-SHA256 over timestamp + body with endpoint secret; header carries both.
+
+26. Replay detection?  
+   Receiver rejects timestamp older than ~5 min and seen event ids.
+
+27. Secret rotation?  
+   Sign with both old and new secret during overlap; receiver accepts either.
 
 ## Patterns and Principles
 
-20. Which patterns?  
+28. Which patterns?  
    Pub-Sub fan-out, queue + workers, Circuit Breaker.
+
+29. SOLID shown?  
+   SRP: signer, sender, classifier split; OCP: new retry policy.
+
+## State and Flow
+
+30. Delivery states?  
+   PENDING -> SUCCEEDED; or -> RETRYING -> ... -> DEAD; DEAD -> PENDING on replay.
 
 ## Concurrency
 
-21. Per-endpoint limit?  
+31. Per-endpoint limit?  
    Worker limit per endpoint lane.
 
 ## Extensibility
 
-22. Extension: event-type subscriptions-how?  
+32. Extension: event-type subscriptions-how?  
    subscribe(endpoint, types); publish_event fans out.
 
-23. Fan-out order?  
+33. Fan-out order?  
    Subscription order.
 
-24. publish still works?  
+34. publish still works?  
    Yes, for direct sends.
 
 ## Trade-offs and Failures
 
-25. Why round-robin lanes?  
+35. Why round-robin lanes?  
    One bad customer can't starve others.
 
-26. Exactly once?  
+36. Exactly once?  
    No; at least once plus receiver dedupe.
 
-27. Crash safety?  
+37. Crash safety?  
    Outbox: write delivery in same DB transaction.
+
+38. Ordering per endpoint?  
+   Not guaranteed with retries; send sequence number so receiver orders.
+
+## Testing
+
+39. How to test?  
+   Fake sender returns 500/429/400; assert retry vs dead; fake clock for backoff.
 
 **Takeaway:** Per-endpoint lanes round-robin, classify and retry, dead letters, receiver dedupe.

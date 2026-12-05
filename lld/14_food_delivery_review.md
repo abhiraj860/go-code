@@ -26,96 +26,133 @@
 8. Other features?  
    Coupons, multiple payments, ratings.
 
+9. Out of scope?  
+   Restaurant onboarding, payouts, live map UI.
+
+10. Non-functional asks?  
+   Correct order state, no partner double assignment, fast search.
+
 ## Classes
 
-9. Core classes?  
+11. Core classes?  
    Restaurant, Cart, Order, DeliveryPartner, Coupon, discount, payment, observers, OrderService.
 
-10. What does Cart store?  
+12. What does Cart store?  
    Only item ids and quantities.
 
-11. Why ids only?  
+13. Why ids only?  
    Prices read from menu at order time.
 
-12. Who runs order stages?  
+14. Who runs order stages?  
    The Order, notifying watchers.
+
+15. Enums?  
+   OrderStatus (PLACED, ACCEPTED, PREPARING, PICKED_UP, DELIVERED, CANCELLED).
+
+16. Key fields?  
+   Restaurant(id, menu, location); MenuItem(id, price); Order(id, user, restaurant, items, total, discount, partner, status).
+
+17. Relationships?  
+   Restaurant has many MenuItems; Order has one Restaurant, one partner, many line items.
+
+## Public API
+
+18. OrderService API?  
+   search(location, query); add_to_cart(user, item, qty); place_order(user, address, payment, coupon); advance(order); cancel(order); assign_partner(order).
 
 ## Methods
 
-13. remove at zero?  
+19. remove at zero?  
    Deletes the item.
 
-14. place_order None when?  
+20. place_order None when?  
    Empty cart, unknown item, or payment failure.
 
-15. Discount?  
+21. Discount?  
    total × pct // 100, stored once.
 
-16. Payment fails?  
+22. Payment fails?  
    Return None; cart unchanged.
 
-17. Success?  
+23. Success?  
    Order O1, O2…; cart cleared.
 
-18. payable?  
+24. payable?  
    Computed: total − discount.
 
-19. try_assign?  
+25. try_assign?  
    Partner claims order under own lock.
 
-20. release?  
+26. release?  
    Only if partner is on that order.
 
-21. assign_partner precondition?  
+27. assign_partner precondition?  
    Order ACCEPTED, no partner yet.
 
 ## Patterns and Principles
 
-22. Which patterns?  
+28. Which patterns?  
    Observer for changes, Strategy for discount and payment.
+
+29. SOLID shown?  
+   OCP: new coupon or payment class; SRP: Cart holds ids, Order runs stages.
 
 ## State and Flow
 
-23. advance order?  
+30. advance order?  
    Base: PLACED, ACCEPTED, PICKED_UP, DELIVERED; no PREPARING.
 
-24. Leave ACCEPTED without partner?  
+31. Leave ACCEPTED without partner?  
    Refused.
 
-25. Reaching DELIVERED?  
+32. Reaching DELIVERED?  
    Releases partner.
 
-26. cancel allowed from?  
+33. cancel allowed from?  
    PLACED or ACCEPTED; releases partner.
 
-27. Reserve partner when?  
+34. Reserve partner when?  
    Before payment, so paid orders have a rider.
 
-28. Later failures?  
+35. Later failures?  
    Every one has an undo.
+
+36. Partner matching?  
+   Nearest free partner to restaurant via strategy; try_assign; next on refusal.
 
 ## Concurrency
 
-29. Partner double-assignment?  
+37. Partner double-assignment?  
    try_assign under the partner's lock.
 
 ## Extensibility
 
-30. Extension: coupon types-how?  
+38. Extension: coupon types-how?  
    Optional discount with amount(total).
 
-31. PercentOff?  
+39. PercentOff?  
    total × pct // 100.
 
-32. FlatOff?  
+40. FlatOff?  
    min(amount, total) if total ≥ min_total, else 0.
 
-33. What stays?  
+41. What stays?  
    Discount stored once on order.
+
+42. Ratings?  
+   Rating(order, target, stars) after DELIVERED; one per target per order.
 
 ## Trade-offs and Failures
 
-34. Restaurant never accepts?  
+43. Restaurant never accepts?  
    Timeout plus sweep rejects stale PLACED orders.
+
+44. ETA?  
+   Prep time + partner travel; recompute on each status change.
+
+## Testing
+
+45. What to test?  
+   Payment failure leaves cart; cancel releases partner; illegal advance refused.
 
 **Takeaway:** Cart stores ids, price at order time, reserve partner before paying.

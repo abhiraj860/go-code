@@ -23,67 +23,103 @@
 7. Roles?  
    Librarians and members, different permissions.
 
+8. Out of scope?  
+   E-books, inter-library loans, payments online.
+
 ## Classes
 
-8. Core classes?  
+9. Core classes?  
    Book, BookCopy, Loan, User, Membership, criteria, policies, notifier, LibraryService.
 
-9. Book vs BookCopy?  
+10. Book vs BookCopy?  
    Book is the title; BookCopy the physical object.
 
-10. What does Book own?  
+11. What does Book own?  
    Its copies and the waiting list.
 
-11. How are permissions modeled?  
+12. How are permissions modeled?  
    (role, action) data table, checked in one place.
+
+13. Enums?  
+   CopyStatus (AVAILABLE, BORROWED, RESERVED, LOST), Role (LIBRARIAN, MEMBER).
+
+14. Key fields?  
+   Book(isbn, title, author, subject, copies, waitlist); BookCopy(id, status); Loan(copy, member, due, returned_at).
+
+15. Relationships?  
+   Book has many BookCopies and a waitlist of members; Loan joins one copy and one member.
+
+## Public API
+
+16. LibraryService API?  
+   search(criteria); borrow(user, isbn, now) -> loan | None; return_copy(copy, now) -> fee; pick_up(user, isbn, now); add_book(user, book).
 
 ## Methods
 
-12. Permitted actions?  
+17. Permitted actions?  
    Librarian add_book and borrow; member borrow.
 
-13. borrow None when?  
+18. borrow None when?  
    Role not allowed or unknown title.
 
-14. borrow picks?  
+19. borrow picks?  
    First AVAILABLE copy; due now + 14.
 
-15. No copy available?  
+20. No copy available?  
    Join waitlist once; return None.
 
-16. Late fee?  
+21. Late fee?  
    10 per day after due date.
 
-17. pick_up?  
+22. pick_up?  
    Takes copy reserved for member; new due date.
+
+23. Member borrow limit?  
+   Count active loans; refuse when at max (say 5).
+
+24. Search index?  
+   Dicts title/author/subject -> books; criteria objects combine them.
 
 ## Patterns and Principles
 
-18. Which patterns?  
+25. Which patterns?  
    Observer for reservations, Strategy for search.
+
+26. SOLID shown?  
+   OCP: new fee policy or search criterion; SRP: Book owns copies and waitlist.
 
 ## State and Flow
 
-19. Why route returns through Book?  
+27. Why route returns through Book?  
    Waiting list always served.
 
-20. Return with someone waiting?  
+28. Return with someone waiting?  
    Copy RESERVED for first in line; member returned.
 
-21. Return with nobody waiting?  
+29. Return with nobody waiting?  
    Copy AVAILABLE.
+
+## Concurrency
+
+30. Two members borrow last copy?  
+   Lock per Book around pick copy + mark BORROWED.
 
 ## Extensibility
 
-22. Extension: cap late fee-how?  
+31. Extension: cap late fee-how?  
    fee_policy.fee(days_late) passed in.
 
-23. Fee policies?  
+32. Fee policies?  
    PerDayFee(10) default; CappedFee uses min(cap, days × per_day).
 
 ## Trade-offs and Failures
 
-24. Reserved copy never picked up?  
+33. Reserved copy never picked up?  
    Hold expiry plus sweep passes it on.
+
+## Testing
+
+34. What to test?  
+   Return with waiter -> RESERVED; late fee by days; limit reached.
 
 **Takeaway:** Title owns copies and waitlist; returns go through the title.
