@@ -1,4 +1,4 @@
-# 3 · Splitwise — Review
+# 3 · Splitwise - Review
 
 ## Requirements
 
@@ -61,7 +61,7 @@
 
 ## Extensibility
 
-18. Extension: split types—interface?  
+18. Extension: split types-interface?  
    shares(amount, users) returns dict.
 
 19. PercentSplit validation?  

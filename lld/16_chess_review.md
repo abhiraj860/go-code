@@ -1,4 +1,4 @@
-# 16 · Chess — Review
+# 16 · Chess - Review
 
 ## Requirements
 
@@ -78,7 +78,7 @@
 
 ## Extensibility
 
-23. Extension: new piece—how?  
+23. Extension: new piece-how?  
    register_piece adds steps or directions to tables.
 
 24. What changes in move code?  

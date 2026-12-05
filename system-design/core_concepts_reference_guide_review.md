@@ -1,4 +1,4 @@
-# System Design Core Concepts Reference Guide — Review
+# System Design Core Concepts Reference Guide - Review
 
 ## Part 1: System Performance & Hardware Baseline
 
@@ -66,7 +66,7 @@
 ### 1.3 Anti-Patterns
 
 20. Why not shard 10M Yelp listings?  
-    ~10 GB, ~100 GB with reviews—fits in memory on one node.
+    ~10 GB, ~100 GB with reviews-fits in memory on one node.
 
 21. Size of a 100k × 100k leaderboard?  
     ~400 GB; fits a single 1 TB Redis node.
@@ -244,7 +244,7 @@
     High cardinality, uniform distribution, alignment with >90% of queries.
 
 74. Why is country_code a bad shard key?  
-    Uneven traffic—e.g., 90% hits the US shard.
+    Uneven traffic-e.g., 90% hits the US shard.
 
 ### 3.3 Sharding Strategies & Production Challenges
 

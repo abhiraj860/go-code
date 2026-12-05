@@ -1,4 +1,4 @@
-# 28 · Airline Management — Review
+# 28 · Airline Management - Review
 
 ## Requirements
 
@@ -78,7 +78,7 @@
 
 ## Extensibility
 
-23. Extension: demand pricing—how?  
+23. Extension: demand pricing-how?  
    pricing(class, base, taken) passed in.
 
 24. DemandPricing?  

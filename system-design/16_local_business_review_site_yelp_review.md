@@ -1,4 +1,4 @@
-# Local Business Review Site - Yelp — Review
+# Local Business Review Site - Yelp - Review
 
 ## Key Takeaways to Remember
 

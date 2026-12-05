@@ -1,8 +1,8 @@
-# Coding Platform - LeetCode — Review
+# Coding Platform - LeetCode - Review
 
 ## Key Takeaways to Remember
 
-- **Judge latency target: under 5 seconds**—always put a number on latency.
+- **Judge latency target: under 5 seconds**-always put a number on latency.
 - **Halting Problem**: you can't detect infinite loops; enforce timeouts externally (kill the container).
 - **Enforce limits from the host**: cgroups (--memory, --cpus), seccomp, no-new-privileges, pids.max, no network.
 - **Leaderboard = Redis ZSET per competition**; composite score = correct × 10^13 − timestamp.

@@ -1,8 +1,8 @@
-# Payment System - Stripe — Review
+# Payment System - Stripe - Review
 
 ## Key Takeaways to Remember
 
-- **Money as integers in smallest unit**—never floats.
+- **Money as integers in smallest unit**-never floats.
 - **PaymentIntent (lifecycle) vs Transaction (money movement)**.
 - **Tokenize cards; decrypt only in an isolated vault with HSM keys**.
 - **Offsets = at-least-once**; get exactly-once via idempotency keys.
@@ -31,7 +31,7 @@
    Individual money-movement event tied to a PaymentIntent.
 
 6. Why can one PaymentIntent have multiple Transactions?  
-   Charge, partial refund, dispute—tracked without overwriting history.
+   Charge, partial refund, dispute-tracked without overwriting history.
 
 7. What does the Merchant entity store?  
    Bank account details for payouts and API keys for authentication.

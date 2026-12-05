@@ -1,9 +1,9 @@
-# ChatGPT — Review
+# ChatGPT - Review
 
 ## Key Takeaways to Remember
 
 - **TTFT is the key LLM latency metric**; stream tokens over SSE.
-- **LLM systems are GPU-bound**; favor AP—a degraded response beats no response.
+- **LLM systems are GPU-bound**; favor AP-a degraded response beats no response.
 - **Continuous batching** refills finished slots mid-flight; static batching waits on the longest generation.
 - **Dual-threshold batching**: run at max batch size OR max wait (~20ms), whichever first.
 - **Fairness by token/compute cost, not request count**; degrade free tier first.
@@ -175,7 +175,7 @@
     GPU memory, since each active sequence's KV cache lives on the GPU.
 
 50. Which phase benefits most from batching?  
-    The prefill phase—processing initial prompt tokens.
+    The prefill phase-processing initial prompt tokens.
 
 51. How long may a request wait for a prefill batch? (conflict)  
     Takeaways: max wait e.g. 20ms; My Answers: small ceiling, say 10–20ms.

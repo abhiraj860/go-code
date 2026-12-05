@@ -1,4 +1,4 @@
-# Ticket Booking Site - Ticketmaster — Review
+# Ticket Booking Site - Ticketmaster - Review
 
 ## Key Takeaways to Remember
 
@@ -31,7 +31,7 @@
    Venue, Performer, and Booking.
 
 6. Why separate Booking from Ticket?  
-   Booking tracks payment state; Ticket is the seat credential—eases failure handling.
+   Booking tracks payment state; Ticket is the seat credential-eases failure handling.
 
 7. What does Venue store?  
    Capacity and seating layout, critical for availability and preventing overselling.

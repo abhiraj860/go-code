@@ -1,4 +1,4 @@
-# 10 · Snake and Ladder — Review
+# 10 · Snake and Ladder - Review
 
 ## Requirements
 
@@ -72,7 +72,7 @@
 
 ## Extensibility
 
-21. Extension: two dice—how?  
+21. Extension: two dice-how?  
    MultiDice sums each die's roll.
 
 22. Does Game change?  

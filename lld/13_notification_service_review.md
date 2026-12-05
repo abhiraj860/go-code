@@ -1,4 +1,4 @@
-# 13 · Notification Service — Review
+# 13 · Notification Service - Review
 
 ## Requirements
 
@@ -75,7 +75,7 @@
 
 ## Extensibility
 
-22. Extension: fixed retry delay—how?  
+22. Extension: fixed retry delay-how?  
    retry.delay(attempts) passed in.
 
 23. Retry options?  

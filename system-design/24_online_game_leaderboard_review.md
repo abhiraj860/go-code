@@ -1,4 +1,4 @@
-# Online Game Leaderboard — Review
+# Online Game Leaderboard - Review
 
 ## Key Takeaways to Remember
 

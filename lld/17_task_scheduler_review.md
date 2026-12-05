@@ -1,4 +1,4 @@
-# 17 · Task Scheduler — Review
+# 17 · Task Scheduler - Review
 
 ## Requirements
 
@@ -80,7 +80,7 @@
 
 ## Extensibility
 
-23. Extension: run N times—how?  
+23. Extension: run N times-how?  
    rule.next(planned) returns next time or None.
 
 24. None from rule?  

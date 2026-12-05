@@ -1,4 +1,4 @@
-# Distributed System Design Patterns Reference Guide — Review
+# Distributed System Design Patterns Reference Guide - Review
 
 ## 1. Dealing with Contention & Concurrency Control
 
@@ -135,7 +135,7 @@
     Driver status pending_request with 10-second expiration.
 
 39. How are multi-resource deadlocks prevented?  
-    Globally ordered locking—sort resources by key before locking.
+    Globally ordered locking-sort resources by key before locking.
 
 40. How is a hot single item serialized?  
     Route updates to a single-partition queue with one dedicated worker.
@@ -203,7 +203,7 @@
 ### 2.6 Batching & Hierarchical Aggregation
 
 57. How does intermediate aggregation cut writes?  
-    100 likes per minute become one +100 UPDATE—99% fewer writes.
+    100 likes per minute become one +100 UPDATE-99% fewer writes.
 
 58. Redis disk flush interval? (conflict)  
     Text says every 100ms, while naming appendfsync everysec.
@@ -277,7 +277,7 @@
     Tokyo–Virginia from 200ms to <10ms.
 
 77. What shouldn't be CDN-cached?  
-    Private user-specific data like carts—near-zero hit rate.
+    Private user-specific data like carts-near-zero hit rate.
 
 ### 3.6 Read Failure Modes
 
@@ -385,7 +385,7 @@
      Persist every workflow transition so execution survives crashes and deploys.
 
 105. Workflow code rule?  
-     Must be 100% deterministic—no network calls, randomness, or clock reads.
+     Must be 100% deterministic-no network calls, randomness, or clock reads.
 
 106. Activity rule?  
      Must be idempotent, since the engine may retry.

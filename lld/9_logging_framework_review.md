@@ -1,4 +1,4 @@
-# 9 · Logging Framework — Review
+# 9 · Logging Framework - Review
 
 ## Requirements
 
@@ -74,7 +74,7 @@
 
 ## Extensibility
 
-21. Extension: JSON for some destinations—how?  
+21. Extension: JSON for some destinations-how?  
    Optional formatter per destination.
 
 22. Default formatter?  

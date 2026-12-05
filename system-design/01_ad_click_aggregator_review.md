@@ -1,4 +1,4 @@
-# Ad Click Aggregator — Review
+# Ad Click Aggregator - Review
 
 ## Key Takeaways to Remember
 
@@ -66,7 +66,7 @@
 
 ### High Level Design
 
-16. Batch job runs every 5 minutes, reporting needs 1-minute granularity — what happens?  
+16. Batch job runs every 5 minutes, reporting needs 1-minute granularity - what happens?  
     You still get per-minute buckets, but data is always up to 5 minutes stale.
 
 17. How do you meet a 1-minute freshness requirement?  

@@ -1,4 +1,4 @@
-# 27 · Digital Wallet — Review
+# 27 · Digital Wallet - Review
 
 ## Requirements
 
@@ -75,7 +75,7 @@
 
 ## Extensibility
 
-22. Extension: bank down—how?  
+22. Extension: bank down-how?  
    FallbackPayout plugs into payout parameter.
 
 23. What does it do?  

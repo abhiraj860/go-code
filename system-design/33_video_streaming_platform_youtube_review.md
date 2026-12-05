@@ -1,4 +1,4 @@
-# Video Streaming Platform - YouTube — Review
+# Video Streaming Platform - YouTube - Review
 
 ## Key Takeaways to Remember
 

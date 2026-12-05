@@ -1,4 +1,4 @@
-# 14 · Food Delivery — Review
+# 14 · Food Delivery - Review
 
 ## Requirements
 
@@ -101,7 +101,7 @@
 
 ## Extensibility
 
-30. Extension: coupon types—how?  
+30. Extension: coupon types-how?  
    Optional discount with amount(total).
 
 31. PercentOff?  

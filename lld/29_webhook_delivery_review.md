@@ -1,4 +1,4 @@
-# 29 · Webhook Delivery — Review
+# 29 · Webhook Delivery - Review
 
 ## Requirements
 
@@ -75,7 +75,7 @@
 
 ## Extensibility
 
-22. Extension: event-type subscriptions—how?  
+22. Extension: event-type subscriptions-how?  
    subscribe(endpoint, types); publish_event fans out.
 
 23. Fan-out order?  

@@ -1,4 +1,4 @@
-# 18 · Amazon Locker — Review
+# 18 · Amazon Locker - Review
 
 ## Requirements
 
@@ -72,7 +72,7 @@
 
 ## Extensibility
 
-21. Extension: notify customer—when?  
+21. Extension: notify customer-when?  
    After deposit, collect, and sweep.
 
 22. Notify timing rule?  

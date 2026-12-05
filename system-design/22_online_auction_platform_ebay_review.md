@@ -1,4 +1,4 @@
-# Online Auction Platform - eBay — Review
+# Online Auction Platform - eBay - Review
 
 ## Key Takeaways to Remember
 

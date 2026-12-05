@@ -1,4 +1,4 @@
-# Donations Website — Review
+# Donations Website - Review
 
 ## Key Takeaways to Remember
 
@@ -67,7 +67,7 @@
     E.g., 'missing internally', 'missing at provider', 'amount mismatch'.
 
 16. Why categorize discrepancies?  
-    Each has a different resolution path—auto-repair or human review.
+    Each has a different resolution path-auto-repair or human review.
 
 17. Where must idempotency be enforced in a multi-stage pipeline?  
     At every stage, not just the entry point.

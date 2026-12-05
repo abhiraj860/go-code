@@ -1,4 +1,4 @@
-# Distributed Cache - Redis — Review
+# Distributed Cache - Redis - Review
 
 ## Key Takeaways to Remember
 

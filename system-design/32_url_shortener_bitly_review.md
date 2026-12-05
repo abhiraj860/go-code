@@ -1,4 +1,4 @@
-# URL Shortener - Bitly — Review
+# URL Shortener - Bitly - Review
 
 ## Key Takeaways to Remember
 
@@ -21,7 +21,7 @@
 3. Why such a tight redirect target?  
    Redirects are synchronous; users perceive every millisecond.
 
-4. Redirection or creation latency—which matters more?  
+4. Redirection or creation latency-which matters more?  
    Redirection; it's far more frequent and the critical path.
 
 ### Core Entities

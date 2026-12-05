@@ -1,4 +1,4 @@
-# 12 · ATM — Review
+# 12 · ATM - Review
 
 ## Requirements
 
@@ -86,7 +86,7 @@
 
 ## Extensibility
 
-25. Extension: bank chooses note make-up—how?  
+25. Extension: bank chooses note make-up-how?  
    planner(amount, notes) passed into ATM.
 
 26. Planners?  

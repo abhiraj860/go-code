@@ -1,8 +1,8 @@
-# Distributed Rate Limiter — Review
+# Distributed Rate Limiter - Review
 
 ## Key Takeaways to Remember
 
-- **Rate limiter overhead must be <5ms**—it's on every request's critical path.
+- **Rate limiter overhead must be <5ms**-it's on every request's critical path.
 - **Token bucket = capacity (burst) + refill rate (sustained)**, done atomically in a Redis Lua script.
 - **Shared state (Redis) is mandatory** when the limiter scales horizontally.
 - **Return 429 with Retry-After and X-RateLimit-Reset**.

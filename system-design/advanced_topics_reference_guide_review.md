@@ -1,4 +1,4 @@
-# System Design Advanced Topics Reference Guide — Review
+# System Design Advanced Topics Reference Guide - Review
 
 ## Part 1: Change Data Capture (CDC) Architecture & Patterns
 
@@ -79,7 +79,7 @@
 23. How do consumers process outbox events idempotently?  
     Using the immutable event_id.
 
-24. CDC on raw table vs outbox—when each?  
+24. CDC on raw table vs outbox-when each?  
     Raw for search/warehouse sync; outbox for emails, SMS, payments.
 
 25. Why is CDC cache invalidation often unnecessary?  
@@ -175,7 +175,7 @@
 ### 2.5 The High-Cardinality Trap
 
 51. What is cardinality in a TSDB?  
-    Number of unique series keys—product of unique tag values.
+    Number of unique series keys-product of unique tag values.
 
 52. What happens with user_id as a tag?  
     Series explode (e.g., 500 billion); tag index exhausts RAM, causing OOM.
@@ -268,7 +268,7 @@
 
 ### 3.4 Spatial Architecture Decision Matrix
 
-79. Spatial trees vs encoded cell keys—data type?  
+79. Spatial trees vs encoded cell keys-data type?  
     Trees for polygons/zones; cell keys for moving points.
 
 80. Write performance comparison?  

@@ -1,4 +1,4 @@
-# File Storage Service - Dropbox — Review
+# File Storage Service - Dropbox - Review
 
 ## Key Takeaways to Remember
 

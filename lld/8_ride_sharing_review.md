@@ -1,4 +1,4 @@
-# 8 · Ride Sharing — Review
+# 8 · Ride Sharing - Review
 
 ## Requirements
 
@@ -95,7 +95,7 @@
 
 ## Extensibility
 
-28. Extension: surge pricing—how?  
+28. Extension: surge pricing-how?  
    pricing.fare(distance) passed into RideService.
 
 29. Default pricing?  

@@ -1,12 +1,12 @@
-# Dating App - Tinder — Review
+# Dating App - Tinder - Review
 
 ## Key Takeaways to Remember
 
 - **Strong consistency on likes** so mutual matches surface immediately; stack load <200ms.
 - **Atomic Lua script** writes the swipe and checks the reciprocal in one step.
-- **Lua multi-key ops need same-shard keys**—shard by the sorted user pair.
+- **Lua multi-key ops need same-shard keys**-shard by the sorted user pair.
 - **Feed stack in Redis with destructive LPOP** prevents serving duplicates concurrently.
-- **Bloom filters: false positives, never false negatives**—space-efficient seen-filtering.
+- **Bloom filters: false positives, never false negatives**-space-efficient seen-filtering.
 - **Persist a Match record**; push notifications go via APNs/FCM.
 
 ## Key Takeaways

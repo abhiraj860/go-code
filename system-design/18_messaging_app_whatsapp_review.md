@@ -1,4 +1,4 @@
-# Messaging App - WhatsApp — Review
+# Messaging App - WhatsApp - Review
 
 ## Key Takeaways to Remember
 

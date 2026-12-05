@@ -1,8 +1,8 @@
-# Distributed Job Scheduler - Airflow — Review
+# Distributed Job Scheduler - Airflow - Review
 
 ## Key Takeaways to Remember
 
-- **At-least-once + idempotent jobs**—losing a job is worse than running it twice.
+- **At-least-once + idempotent jobs**-losing a job is worse than running it twice.
 - **Separate Task (template) from Job (scheduled instance)**.
 - **SQS visibility timeout handles silent worker crashes**; extend it via heartbeat before expiry.
 - **Two-path insertion**: near-term jobs straight into SQS with delay; far-future jobs wait for the DB scan.

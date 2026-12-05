@@ -1,4 +1,4 @@
-# Live Comments System - Facebook — Review
+# Live Comments System - Facebook - Review
 
 ## Key Takeaways to Remember
 

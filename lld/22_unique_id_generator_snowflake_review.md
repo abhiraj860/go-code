@@ -1,4 +1,4 @@
-# 22 · Unique ID Generator (Snowflake) — Review
+# 22 · Unique ID Generator (Snowflake) - Review
 
 ## Requirements
 
@@ -74,7 +74,7 @@
 
 ## Extensibility
 
-21. Extension: fewer machines, more ids—how?  
+21. Extension: fewer machines, more ids-how?  
    Configurable machine_bits replaces hard-coded 10.
 
 **Takeaway:** Time-machine-sequence bits, lock around generation, handle overflow and clock skew.

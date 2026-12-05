@@ -1,4 +1,4 @@
-# Online Chess Platform — Review
+# Online Chess Platform - Review
 
 ## Key Takeaways to Remember
 

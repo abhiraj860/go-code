@@ -1,4 +1,4 @@
-# 2 · BookMyShow — Review
+# 2 · BookMyShow - Review
 
 ## Requirements
 
@@ -101,7 +101,7 @@
 
 ## Extensibility
 
-30. Extension: seat prices differ—how?  
+30. Extension: seat prices differ-how?  
    Pricing passed into Show; default FlatPrice(0).
 
 31. RowPrice rule?  

@@ -1,4 +1,4 @@
-# 25 · Cab Booking (scheduled) — Review
+# 25 · Cab Booking (scheduled) - Review
 
 ## Requirements
 
@@ -75,7 +75,7 @@
 
 ## Extensibility
 
-22. Extension: spread trips—how?  
+22. Extension: spread trips-how?  
    strategy.rank(free_infos, pickup) passed in.
 
 23. LeastBusy?  

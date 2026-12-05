@@ -1,4 +1,4 @@
-# 21 · KV Store with TTL + Transactions — Review
+# 21 · KV Store with TTL + Transactions - Review
 
 ## Requirements
 
@@ -74,7 +74,7 @@
 
 ## Extensibility
 
-21. Extension: replicate to follower—how?  
+21. Extension: replicate to follower-how?  
    on_change(fn) called on real base changes.
 
 22. Transaction writes fire when?  

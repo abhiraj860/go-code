@@ -1,4 +1,4 @@
-# 24 · Meeting Room Booking — Review
+# 24 · Meeting Room Booking - Review
 
 ## Requirements
 
@@ -75,7 +75,7 @@
 
 ## Extensibility
 
-22. Extension: smallest fitting room—how?  
+22. Extension: smallest fitting room-how?  
    choose(rooms, people) passed in.
 
 23. Default choose?  

@@ -1,4 +1,4 @@
-# Low Level Design: Concurrency Reference Guide — Review
+# Low Level Design: Concurrency Reference Guide - Review
 
 ## Part 1: Concurrency Fundamentals & The Primitive Toolbox
 
@@ -149,7 +149,7 @@
     Two threads see size 999 of 1000; both add, reaching 1001.
 
 45. What is a read-modify-write race?  
-    Threads read, compute, and write back, overwriting each other—lost updates.
+    Threads read, compute, and write back, overwriting each other-lost updates.
 
 46. Why is `+=` unsafe?  
     It's three steps: read memory, add in register, write memory.
@@ -197,7 +197,7 @@
 
 ### Correctness Decision Tree
 
-60. No concurrent shared mutable state—what's needed?  
+60. No concurrent shared mutable state-what's needed?  
     No synchronization (thread confinement / immutable state).
 
 61. Single variable, no multi-field invariants?  
@@ -342,4 +342,4 @@
 100. Coarse or fine-grained locks by default?  
      Simple mutexes unless contention demands fine-grained; avoids deadlocks and premature complexity.
 
-**Takeaway:** Classify the problem—correctness (locks/atomics/confinement), coordination (queues/actors), or scarcity (semaphores/pools)—and always bound, time out, and release in finally.
+**Takeaway:** Classify the problem-correctness (locks/atomics/confinement), coordination (queues/actors), or scarcity (semaphores/pools)-and always bound, time out, and release in finally.

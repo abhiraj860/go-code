@@ -1,4 +1,4 @@
-# Price Tracking Service - CamelCamelCamel — Review
+# Price Tracking Service - CamelCamelCamel - Review
 
 ## Key Takeaways to Remember
 

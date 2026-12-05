@@ -1,4 +1,4 @@
-# Notification System — Review
+# Notification System - Review
 
 ## Key Takeaways to Remember
 

@@ -1,4 +1,4 @@
-# System Design Key Technologies Guide — Review
+# System Design Key Technologies Guide - Review
 
 ## 1. Architecture Overview & Selection Framework
 
@@ -218,7 +218,7 @@
 ### 4.4 Data Access Operations
 
 62. Query vs Scan?  
-    Query uses partition key efficiently; Scan reads everything—avoid in production.
+    Query uses partition key efficiently; Scan reads everything-avoid in production.
 
 63. Does ProjectionExpression reduce RCUs?  
     No; billing uses full item size.
@@ -596,4 +596,4 @@
 162. What is smart routing?  
      Gateway routes viewers to collocated chat servers using ZooKeeper state.
 
-**Takeaway:** Postgres by default, DynamoDB/Cassandra for scale-out keys and writes, Redis for speed, Elasticsearch for search, Kafka for logs, Flink for stateful streams, ZooKeeper for coordination—know each one's consistency model and bottleneck.
+**Takeaway:** Postgres by default, DynamoDB/Cassandra for scale-out keys and writes, Redis for speed, Elasticsearch for search, Kafka for logs, Flink for stateful streams, ZooKeeper for coordination-know each one's consistency model and bottleneck.

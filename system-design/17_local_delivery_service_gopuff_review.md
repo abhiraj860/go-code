@@ -1,4 +1,4 @@
-# Local Delivery Service - Gopuff — Review
+# Local Delivery Service - Gopuff - Review
 
 ## Key Takeaways to Remember
 

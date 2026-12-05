@@ -1,4 +1,4 @@
-# Web Crawler — Review
+# Web Crawler - Review
 
 ## Key Takeaways to Remember
 

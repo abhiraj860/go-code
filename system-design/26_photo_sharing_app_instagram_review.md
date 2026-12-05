@@ -1,4 +1,4 @@
-# Photo Sharing App - Instagram — Review
+# Photo Sharing App - Instagram - Review
 
 ## Key Takeaways to Remember
 

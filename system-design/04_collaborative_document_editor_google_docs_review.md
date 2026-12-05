@@ -1,8 +1,8 @@
-# Collaborative Document Editor - Google Docs — Review
+# Collaborative Document Editor - Google Docs - Review
 
 ## Key Takeaways to Remember
 
-- **Eventual consistency**—strict consistency needs locking, which kills real-time editing (<100ms).
+- **Eventual consistency**-strict consistency needs locking, which kills real-time editing (<100ms).
 - **OT sends every keystroke as an atomic op** with version, position, and type; batching breaks OT.
 - **Clients never talk directly**: server transforms, stores, and broadcasts operations.
 - **Cursors/presence are in-memory only**, cleared on WebSocket disconnect.
@@ -37,7 +37,7 @@
    Tracking each user's position enables the visible real-time collaboration experience.
 
 8. Why model Edits separately from Document?  
-   Lets the system track, order, apply changes incrementally—basis for OT, conflicts, undo.
+   Lets the system track, order, apply changes incrementally-basis for OT, conflicts, undo.
 
 ### API
 

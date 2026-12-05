@@ -1,4 +1,4 @@
-# Fitness Tracking App - Strava — Review
+# Fitness Tracking App - Strava - Review
 
 ## Key Takeaways to Remember
 
@@ -32,7 +32,7 @@
 5. How should one list endpoint serve own vs friends' data?  
    A 'mode' query param (USER or FRIENDS) instead of two endpoints.
 
-6. Two PATCHes on the same path—what to do?  
+6. Two PATCHes on the same path-what to do?  
    Collapse into one endpoint; the path is the resource identity.
 
 7. What should PATCH return?  
@@ -76,7 +76,7 @@
     Unique constraint on (activityId, sequence_number).
 
 19. Can a DB write and Redis write share one ACID transaction?  
-    No; they're separate systems—use CDC or the outbox pattern.
+    No; they're separate systems-use CDC or the outbox pattern.
 
 20. How should DB and Redis be kept consistent? (conflict)  
     Takeaways and later answer: CDC/outbox; earlier My Answer: distributed two-phase commit.

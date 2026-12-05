@@ -1,4 +1,4 @@
-# Ride-Sharing Service - Uber — Review
+# Ride-Sharing Service - Uber - Review
 
 ## Key Takeaways to Remember
 

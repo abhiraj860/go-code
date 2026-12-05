@@ -1,4 +1,4 @@
-# 11 · Tic-Tac-Toe — Review
+# 11 · Tic-Tac-Toe - Review
 
 ## Requirements
 
@@ -66,7 +66,7 @@
 
 ## Extensibility
 
-19. Extension: n×n—how?  
+19. Extension: n×n-how?  
    Game(n) passes n to Board.
 
 20. Win check for n?  

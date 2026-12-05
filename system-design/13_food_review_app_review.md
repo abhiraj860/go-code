@@ -1,4 +1,4 @@
-# Food Review App — Review
+# Food Review App - Review
 
 ## Key Takeaways to Remember
 

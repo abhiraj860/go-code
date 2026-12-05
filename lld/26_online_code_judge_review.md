@@ -1,4 +1,4 @@
-# 26 · Online Code Judge — Review
+# 26 · Online Code Judge - Review
 
 ## Requirements
 
@@ -70,7 +70,7 @@
 
 ## Extensibility
 
-21. Extension: weighted problems—how?  
+21. Extension: weighted problems-how?  
    scoring.score(solved) passed in.
 
 22. Scoring options?  

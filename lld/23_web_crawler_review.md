@@ -1,4 +1,4 @@
-# 23 · Web Crawler — Review
+# 23 · Web Crawler - Review
 
 ## Requirements
 
@@ -66,7 +66,7 @@
 
 ## Extensibility
 
-19. Extension: processing—how?  
+19. Extension: processing-how?  
    processors' process(url, links) per visited page.
 
 20. Processors?  

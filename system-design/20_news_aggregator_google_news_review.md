@@ -1,4 +1,4 @@
-# News Aggregator - Google News — Review
+# News Aggregator - Google News - Review
 
 ## Key Takeaways to Remember
 

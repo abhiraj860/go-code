@@ -1,4 +1,4 @@
-# 15 · Library Management — Review
+# 15 · Library Management - Review
 
 ## Requirements
 
@@ -75,7 +75,7 @@
 
 ## Extensibility
 
-22. Extension: cap late fee—how?  
+22. Extension: cap late fee-how?  
    fee_policy.fee(days_late) passed in.
 
 23. Fee policies?  

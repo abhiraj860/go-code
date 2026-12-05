@@ -1,4 +1,4 @@
-# 19 · Bounded Queue + Pub-Sub — Review
+# 19 · Bounded Queue + Pub-Sub - Review
 
 ## Requirements
 
@@ -81,7 +81,7 @@
 
 ## Extensibility
 
-24. Extension: filtered groups—how?  
+24. Extension: filtered groups-how?  
    subscribe(group, filter).
 
 25. Offset with filter?  

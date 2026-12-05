@@ -1,4 +1,4 @@
-# 20 · In-Memory File System — Review
+# 20 · In-Memory File System - Review
 
 ## Requirements
 
@@ -64,7 +64,7 @@
 
 ## Extensibility
 
-19. Extension: search—how?  
+19. Extension: search-how?  
    find(path, criterion) returns sorted matching file paths.
 
 20. Criteria?  

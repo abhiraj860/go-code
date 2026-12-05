@@ -1,4 +1,4 @@
-# 1 · Parking Lot — Review
+# 1 · Parking Lot - Review
 
 ## Requirements
 
@@ -98,7 +98,7 @@
 
 ## Extensibility
 
-29. Extension: pricing by vehicle size—how?  
+29. Extension: pricing by vehicle size-how?  
    Pricing object passed into ParkingLot constructor.
 
 30. Default pricing in the extension?  

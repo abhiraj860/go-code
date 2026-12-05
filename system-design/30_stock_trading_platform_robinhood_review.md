@@ -1,4 +1,4 @@
-# Stock Trading Platform - Robinhood — Review
+# Stock Trading Platform - Robinhood - Review
 
 ## Key Takeaways to Remember
 

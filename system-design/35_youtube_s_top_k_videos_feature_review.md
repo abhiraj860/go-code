@@ -1,8 +1,8 @@
-# YouTube's Top K Videos Feature — Review
+# YouTube's Top K Videos Feature - Review
 
 ## Key Takeaways to Remember
 
-- **Clarify precise vs approximate counts first**—it changes the whole design.
+- **Clarify precise vs approximate counts first**-it changes the whole design.
 - **70B views/day ≈ 800k events/sec** → Kafka partitioned by videoId + Flink.
 - **Aggregate keys include the window** (videoId, windowType, windowStart).
 - **Precompute top-K into Redis** for tens-of-ms reads.

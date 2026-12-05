@@ -1,4 +1,4 @@
-# Facebook's News Feed — Review
+# Facebook's News Feed - Review
 
 ## Key Takeaways to Remember
 
@@ -79,7 +79,7 @@
     Skip fan-out above threshold; merge precomputed feed with live celebrity query at read.
 
 20. How is the precomputed feed table modeled?  
-    Rows of (userId, postId) ordered by time—a per-user inbox of post IDs.
+    Rows of (userId, postId) ordered by time-a per-user inbox of post IDs.
 
 ## My Answers
 

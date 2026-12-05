@@ -1,4 +1,4 @@
-# 7 · LRU / LFU Cache — Review
+# 7 · LRU / LFU Cache - Review
 
 ## Requirements
 
@@ -69,7 +69,7 @@
 
 ## Extensibility
 
-20. Extension: swappable eviction—interface?  
+20. Extension: swappable eviction-interface?  
    add(key), touch(key), evict() returns key.
 
 21. Extension policies?  

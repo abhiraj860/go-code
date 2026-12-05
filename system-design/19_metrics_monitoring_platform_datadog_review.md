@@ -1,4 +1,4 @@
-# Metrics Monitoring Platform - Datadog — Review
+# Metrics Monitoring Platform - Datadog - Review
 
 ## Key Takeaways to Remember
 

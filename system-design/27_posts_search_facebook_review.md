@@ -1,4 +1,4 @@
-# Posts Search - Facebook — Review
+# Posts Search - Facebook - Review
 
 ## Key Takeaways to Remember
 

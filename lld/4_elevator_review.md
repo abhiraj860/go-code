@@ -1,4 +1,4 @@
-# 4 · Elevator — Review
+# 4 · Elevator - Review
 
 ## Requirements
 
@@ -95,7 +95,7 @@
 
 ## Extensibility
 
-28. Extension: zones—how?  
+28. Extension: zones-how?  
    Strategy rank(idle_infos, floor) orders candidates.
 
 29. Default strategy?  

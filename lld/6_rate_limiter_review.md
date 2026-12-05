@@ -1,4 +1,4 @@
-# 6 · Rate Limiter — Review
+# 6 · Rate Limiter - Review
 
 ## Requirements
 
@@ -63,7 +63,7 @@
 
 ## Extensibility
 
-18. Extension: free vs pro users—how?  
+18. Extension: free vs pro users-how?  
    ClientLimiter with make_limiter(client) per client.
 
 19. When is a client's limiter created?  

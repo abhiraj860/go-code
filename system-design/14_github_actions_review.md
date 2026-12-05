@@ -1,4 +1,4 @@
-# GitHub Actions — Review
+# GitHub Actions - Review
 
 ## Key Takeaways to Remember
 

@@ -1,4 +1,4 @@
-# 5 · Vending Machine — Review
+# 5 · Vending Machine - Review
 
 ## Requirements
 
@@ -78,7 +78,7 @@
 
 ## Extensibility
 
-23. Extension: happy hour—how?  
+23. Extension: happy hour-how?  
    pricing(code, base_price) passed in; default returns base.
 
 24. HappyHour formula?  
