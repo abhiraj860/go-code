@@ -1,34 +1,42 @@
-# Observer pattern
+# State Pattern
+
 from abc import ABC, abstractmethod
 
-class Observer(ABC):
+class StateX(ABC):
     @abstractmethod
-    def update(self):...   
+    def action_a(self, ctx):...
     
-class EmailObserver(Observer):
-    def update(self, event):
-        print("Email received,", event) 
+    @abstractmethod
+    def action_b(self, ctx):...
+    
+class StateA(StateX):
+    def action_a(self, ctx):
+        ctx.state = StateB()
+        print("State A to State B")
         
-class SMSObserver(Observer):
-    def update(self, event):
-        print("SMS received", event)
+    def action_b(self, ctx):
+        raise Exception("Invalid State")
+    
+class StateB(StateX):
+    def action_a(self, ctx):
+        raise Exception("Invalid State")
+    
+    def action_b(self, ctx):
+        ctx.state = StateA()
+        print("State B to State A")
         
-class Subject:
+class Context:
     def __init__(self):
-        self.observers = []
+        self.state = StateA()
         
-    def subscribe(self, obs):
-        self.observers.append(obs)
+    def action_a(self):
+        self.state.action_a(self)
         
-    def unsubscribe(self, obs):
-        self.observers.remove(obs)
+    def action_b(self):
+        self.state.action_b(self)
         
-    def notify(self, event):
-        for obs in self.observers:
-            obs.update(event)
-            
-            
-a = Subject()
-a.subscribe(EmailObserver())
-a.subscribe(SMSObserver())
-a.notify("aditya")
+a = Context()
+a.action_a()
+a.action_b()
+a.action_a()
+a.action_b()
