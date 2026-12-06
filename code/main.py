@@ -1,24 +1,20 @@
-class Inventory:
-    def reserve(self, item):
-        print("Reserved for ", item)
-        
-class Payment:
-    def pay(self, item):
-        print("Paid for ", item)
-        
-class Ship:
-    def ship(self, item):
-        print("Ship for ", item)
-        
-class OrderFacade:
-    def __init__(self):
-        self.inventory = Inventory()
-        self.payment = Payment()
-        self.ship = Ship()
-        
-    def order(self, item):
-        self.inventory.reserve(item)
-        self.payment.pay(item)
-        self.ship.ship(item)        
+# Adapter
+from abc import ABC, abstractmethod
 
-OrderFacade().order("Book")
+class Target(ABC):
+    @abstractmethod
+    def request(self):...
+    
+class OldService:
+    def old_service(self):
+        print("old service called") 
+        
+class Adapter(Target):
+    def __init__(self, service):
+        self.service = service
+
+    def request(self):
+        self.service.old_service()
+        
+Adapter(OldService()).request()
+        
