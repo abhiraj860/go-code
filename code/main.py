@@ -1,23 +1,24 @@
-from abc import ABC, abstractmethod
-
-class Item(ABC):
-    @abstractmethod
-    def cost(self):...
-    
-class Coffee(Item):
-    def cost(self):
-        return 100
-    
-class Decorator(Item):
-    def __init__(self, item):
-        self.item = item
+class Inventory:
+    def reserve(self, item):
+        print("Reserved for ", item)
         
-class Milk(Decorator):
-    def cost(self):
-        return self.item.cost() + 20
-    
-class Sugar(Decorator):
-    def cost(self):
-        return self.item.cost() + 10
-    
-print(Milk(Sugar(Coffee())).cost())
+class Payment:
+    def pay(self, item):
+        print("Paid for ", item)
+        
+class Ship:
+    def ship(self, item):
+        print("Ship for ", item)
+        
+class OrderFacade:
+    def __init__(self):
+        self.inventory = Inventory()
+        self.payment = Payment()
+        self.ship = Ship()
+        
+    def order(self, item):
+        self.inventory.reserve(item)
+        self.payment.pay(item)
+        self.ship.ship(item)        
+
+OrderFacade().order("Book")
