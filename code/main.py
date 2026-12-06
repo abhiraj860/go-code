@@ -1,27 +1,34 @@
-# Strategy
+# Observer pattern
 from abc import ABC, abstractmethod
 
-class Strategy(ABC):
+class Observer(ABC):
     @abstractmethod
-    def execute(self):...
+    def update(self):...   
     
-class Normal(Strategy):
-    def execute(self, x):
-        return x
-    
-class Surge(Strategy):
-    def execute(self, x):
-        return 2 * x
-    
-class Context:
-    def __init__(self, strategy):
-        self.strategy = strategy
-
-    def run(self, num):
-        return self.strategy.execute(num)
+class EmailObserver(Observer):
+    def update(self, event):
+        print("Email received,", event) 
         
+class SMSObserver(Observer):
+    def update(self, event):
+        print("SMS received", event)
         
-c1 = Context(Normal())
-print(c1.run(100))
-c1.strategy = Surge()
-print(c1.run(100))
+class Subject:
+    def __init__(self):
+        self.observers = []
+        
+    def subscribe(self, obs):
+        self.observers.append(obs)
+        
+    def unsubscribe(self, obs):
+        self.observers.remove(obs)
+        
+    def notify(self, event):
+        for obs in self.observers:
+            obs.update(event)
+            
+            
+a = Subject()
+a.subscribe(EmailObserver())
+a.subscribe(SMSObserver())
+a.notify("aditya")
