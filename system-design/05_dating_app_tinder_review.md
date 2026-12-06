@@ -2,19 +2,11 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Design diagram - Tinder</b></summary>
+<summary><b>Diagram Solution - Tinder</b></summary>
 
 ![Tinder design](../z_assets/designs/05_dating_app_tinder/design.jpg)
 
-</details>
-<details>
-<summary><b>Solution - Tinder</b></summary>
-
 ![Tinder solution](../z_assets/designs/05_dating_app_tinder/solution.jpg)
-
-**Diagram (full resolution):**
-
-![Tinder solution diagram](../z_assets/designs/05_dating_app_tinder/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

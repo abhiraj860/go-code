@@ -2,19 +2,11 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Design diagram - Local Delivery Service</b></summary>
+<summary><b>Diagram Solution - Local Delivery Service</b></summary>
 
 ![Local Delivery Service design](../z_assets/designs/17_local_delivery_service_gopuff/design.jpg)
 
-</details>
-<details>
-<summary><b>Solution - Local Delivery Service</b></summary>
-
 ![Local Delivery Service solution](../z_assets/designs/17_local_delivery_service_gopuff/solution.jpg)
-
-**Diagram (full resolution):**
-
-![Local Delivery Service solution diagram](../z_assets/designs/17_local_delivery_service_gopuff/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

@@ -2,19 +2,11 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Design diagram - FB Post Search</b></summary>
+<summary><b>Diagram Solution - FB Post Search</b></summary>
 
 ![FB Post Search design](../z_assets/designs/27_posts_search_facebook/design.jpg)
 
-</details>
-<details>
-<summary><b>Solution - FB Post Search</b></summary>
-
 ![FB Post Search solution](../z_assets/designs/27_posts_search_facebook/solution.jpg)
-
-**Diagram (full resolution):**
-
-![FB Post Search solution diagram](../z_assets/designs/27_posts_search_facebook/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

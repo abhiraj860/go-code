@@ -2,19 +2,11 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Design diagram - Job Scheduler</b></summary>
+<summary><b>Diagram Solution - Job Scheduler</b></summary>
 
 ![Job Scheduler design](../z_assets/designs/07_distributed_job_scheduler_airflow/design.jpg)
 
-</details>
-<details>
-<summary><b>Solution - Job Scheduler</b></summary>
-
 ![Job Scheduler solution](../z_assets/designs/07_distributed_job_scheduler_airflow/solution.jpg)
-
-**Diagram (full resolution):**
-
-![Job Scheduler solution diagram](../z_assets/designs/07_distributed_job_scheduler_airflow/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

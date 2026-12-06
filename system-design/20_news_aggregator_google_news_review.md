@@ -2,19 +2,11 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Design diagram - News Aggregator</b></summary>
+<summary><b>Diagram Solution - News Aggregator</b></summary>
 
 ![News Aggregator design](../z_assets/designs/20_news_aggregator_google_news/design.jpg)
 
-</details>
-<details>
-<summary><b>Solution - News Aggregator</b></summary>
-
 ![News Aggregator solution](../z_assets/designs/20_news_aggregator_google_news/solution.jpg)
-
-**Diagram (full resolution):**
-
-![News Aggregator solution diagram](../z_assets/designs/20_news_aggregator_google_news/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

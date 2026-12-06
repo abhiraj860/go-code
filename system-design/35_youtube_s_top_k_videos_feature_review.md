@@ -2,19 +2,11 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Design diagram - YouTube Top K</b></summary>
+<summary><b>Diagram Solution - YouTube Top K</b></summary>
 
 ![YouTube Top K design](../z_assets/designs/35_youtube_s_top_k_videos_feature/design.jpg)
 
-</details>
-<details>
-<summary><b>Solution - YouTube Top K</b></summary>
-
 ![YouTube Top K solution](../z_assets/designs/35_youtube_s_top_k_videos_feature/solution.jpg)
-
-**Diagram (full resolution):**
-
-![YouTube Top K solution diagram](../z_assets/designs/35_youtube_s_top_k_videos_feature/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

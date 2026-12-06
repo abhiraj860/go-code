@@ -2,13 +2,9 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Solution - Notification System</b></summary>
+<summary><b>Diagram Solution - Notification System</b></summary>
 
 ![Notification System solution](../z_assets/designs/21_notification_system/solution.jpg)
-
-**Diagram (full resolution):**
-
-![Notification System solution diagram](../z_assets/designs/21_notification_system/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

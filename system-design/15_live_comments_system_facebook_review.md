@@ -2,19 +2,11 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Design diagram - FB Live Comments</b></summary>
+<summary><b>Diagram Solution - FB Live Comments</b></summary>
 
 ![FB Live Comments design](../z_assets/designs/15_live_comments_system_facebook/design.jpg)
 
-</details>
-<details>
-<summary><b>Solution - FB Live Comments</b></summary>
-
 ![FB Live Comments solution](../z_assets/designs/15_live_comments_system_facebook/solution.jpg)
-
-**Diagram (full resolution):**
-
-![FB Live Comments solution diagram](../z_assets/designs/15_live_comments_system_facebook/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

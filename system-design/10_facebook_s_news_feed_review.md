@@ -2,19 +2,11 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Design diagram - FB News Feed</b></summary>
+<summary><b>Diagram Solution - FB News Feed</b></summary>
 
 ![FB News Feed design](../z_assets/designs/10_facebook_s_news_feed/design.jpg)
 
-</details>
-<details>
-<summary><b>Solution - FB News Feed</b></summary>
-
 ![FB News Feed solution](../z_assets/designs/10_facebook_s_news_feed/solution.jpg)
-
-**Diagram (full resolution):**
-
-![FB News Feed solution diagram](../z_assets/designs/10_facebook_s_news_feed/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

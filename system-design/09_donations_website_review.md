@@ -2,13 +2,9 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Solution - Donations Website</b></summary>
+<summary><b>Diagram Solution - Donations Website</b></summary>
 
 ![Donations Website solution](../z_assets/designs/09_donations_website/solution.jpg)
-
-**Diagram (full resolution):**
-
-![Donations Website solution diagram](../z_assets/designs/09_donations_website/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

@@ -2,19 +2,11 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Design diagram - Price Tracking Service</b></summary>
+<summary><b>Diagram Solution - Price Tracking Service</b></summary>
 
 ![Price Tracking Service design](../z_assets/designs/28_price_tracking_service_camelcamelcamel/design.jpg)
 
-</details>
-<details>
-<summary><b>Solution - Price Tracking Service</b></summary>
-
 ![Price Tracking Service solution](../z_assets/designs/28_price_tracking_service_camelcamelcamel/solution.jpg)
-
-**Diagram (full resolution):**
-
-![Price Tracking Service solution diagram](../z_assets/designs/28_price_tracking_service_camelcamelcamel/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->

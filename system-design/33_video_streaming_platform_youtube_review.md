@@ -2,19 +2,11 @@
 
 <!-- design-diagrams:start -->
 <details>
-<summary><b>Design diagram - YouTube</b></summary>
+<summary><b>Diagram Solution - YouTube</b></summary>
 
 ![YouTube design](../z_assets/designs/33_video_streaming_platform_youtube/design.jpg)
 
-</details>
-<details>
-<summary><b>Solution - YouTube</b></summary>
-
 ![YouTube solution](../z_assets/designs/33_video_streaming_platform_youtube/solution.jpg)
-
-**Diagram (full resolution):**
-
-![YouTube solution diagram](../z_assets/designs/33_video_streaming_platform_youtube/solution-diagram.jpg)
 
 </details>
 <!-- design-diagrams:end -->
