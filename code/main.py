@@ -1,20 +1,27 @@
-# Adapter
+# Strategy
 from abc import ABC, abstractmethod
 
-class Target(ABC):
+class Strategy(ABC):
     @abstractmethod
-    def request(self):...
+    def execute(self):...
     
-class OldService:
-    def old_service(self):
-        print("old service called") 
-        
-class Adapter(Target):
-    def __init__(self, service):
-        self.service = service
+class Normal(Strategy):
+    def execute(self, x):
+        return x
+    
+class Surge(Strategy):
+    def execute(self, x):
+        return 2 * x
+    
+class Context:
+    def __init__(self, strategy):
+        self.strategy = strategy
 
-    def request(self):
-        self.service.old_service()
+    def run(self, num):
+        return self.strategy.execute(num)
         
-Adapter(OldService()).request()
         
+c1 = Context(Normal())
+print(c1.run(100))
+c1.strategy = Surge()
+print(c1.run(100))
