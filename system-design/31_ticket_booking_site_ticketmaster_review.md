@@ -1,5 +1,24 @@
 # Ticket Booking Site - Ticketmaster - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Ticketmaster</b></summary>
+
+![Ticketmaster design](../z_assets/designs/31_ticket_booking_site_ticketmaster/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Ticketmaster</b></summary>
+
+![Ticketmaster solution](../z_assets/designs/31_ticket_booking_site_ticketmaster/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Ticketmaster solution diagram](../z_assets/designs/31_ticket_booking_site_ticketmaster/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

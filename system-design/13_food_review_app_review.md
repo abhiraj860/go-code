@@ -1,5 +1,18 @@
 # Food Review App - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Solution - Food Review App</b></summary>
+
+![Food Review App solution](../z_assets/designs/13_food_review_app/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Food Review App solution diagram](../z_assets/designs/13_food_review_app/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

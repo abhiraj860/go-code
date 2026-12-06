@@ -1,5 +1,24 @@
 # Photo Sharing App - Instagram - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Instagram</b></summary>
+
+![Instagram design](../z_assets/designs/26_photo_sharing_app_instagram/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Instagram</b></summary>
+
+![Instagram solution](../z_assets/designs/26_photo_sharing_app_instagram/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Instagram solution diagram](../z_assets/designs/26_photo_sharing_app_instagram/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

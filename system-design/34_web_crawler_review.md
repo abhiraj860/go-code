@@ -1,5 +1,24 @@
 # Web Crawler - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Web Crawler</b></summary>
+
+![Web Crawler design](../z_assets/designs/34_web_crawler/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Web Crawler</b></summary>
+
+![Web Crawler solution](../z_assets/designs/34_web_crawler/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Web Crawler solution diagram](../z_assets/designs/34_web_crawler/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

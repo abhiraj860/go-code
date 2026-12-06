@@ -1,5 +1,18 @@
 # Online Chess Platform - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Solution - Online Chess</b></summary>
+
+![Online Chess solution](../z_assets/designs/23_online_chess_platform/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Online Chess solution diagram](../z_assets/designs/23_online_chess_platform/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

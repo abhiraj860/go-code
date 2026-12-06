@@ -1,5 +1,24 @@
 # Messaging App - WhatsApp - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - WhatsApp</b></summary>
+
+![WhatsApp design](../z_assets/designs/18_messaging_app_whatsapp/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - WhatsApp</b></summary>
+
+![WhatsApp solution](../z_assets/designs/18_messaging_app_whatsapp/solution.jpg)
+
+**Diagram (full resolution):**
+
+![WhatsApp solution diagram](../z_assets/designs/18_messaging_app_whatsapp/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

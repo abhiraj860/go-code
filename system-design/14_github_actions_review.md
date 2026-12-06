@@ -1,5 +1,18 @@
 # GitHub Actions - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Solution - GitHub Actions</b></summary>
+
+![GitHub Actions solution](../z_assets/designs/14_github_actions/solution.jpg)
+
+**Diagram (full resolution):**
+
+![GitHub Actions solution diagram](../z_assets/designs/14_github_actions/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

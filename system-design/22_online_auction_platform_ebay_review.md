@@ -1,5 +1,24 @@
 # Online Auction Platform - eBay - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Online Auction</b></summary>
+
+![Online Auction design](../z_assets/designs/22_online_auction_platform_ebay/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Online Auction</b></summary>
+
+![Online Auction solution](../z_assets/designs/22_online_auction_platform_ebay/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Online Auction solution diagram](../z_assets/designs/22_online_auction_platform_ebay/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

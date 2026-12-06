@@ -1,5 +1,24 @@
 # Stock Trading Platform - Robinhood - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Robinhood</b></summary>
+
+![Robinhood design](../z_assets/designs/30_stock_trading_platform_robinhood/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Robinhood</b></summary>
+
+![Robinhood solution](../z_assets/designs/30_stock_trading_platform_robinhood/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Robinhood solution diagram](../z_assets/designs/30_stock_trading_platform_robinhood/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

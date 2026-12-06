@@ -1,5 +1,24 @@
 # Coding Platform - LeetCode - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - LeetCode</b></summary>
+
+![LeetCode design](../z_assets/designs/03_coding_platform_leetcode/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - LeetCode</b></summary>
+
+![LeetCode solution](../z_assets/designs/03_coding_platform_leetcode/solution.jpg)
+
+**Diagram (full resolution):**
+
+![LeetCode solution diagram](../z_assets/designs/03_coding_platform_leetcode/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

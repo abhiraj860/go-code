@@ -1,5 +1,24 @@
 # Distributed Cache - Redis - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Distributed Cache</b></summary>
+
+![Distributed Cache design](../z_assets/designs/06_distributed_cache_redis/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Distributed Cache</b></summary>
+
+![Distributed Cache solution](../z_assets/designs/06_distributed_cache_redis/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Distributed Cache solution diagram](../z_assets/designs/06_distributed_cache_redis/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

@@ -1,5 +1,24 @@
 # Payment System - Stripe - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Payment System</b></summary>
+
+![Payment System design](../z_assets/designs/25_payment_system_stripe/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Payment System</b></summary>
+
+![Payment System solution](../z_assets/designs/25_payment_system_stripe/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Payment System solution diagram](../z_assets/designs/25_payment_system_stripe/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

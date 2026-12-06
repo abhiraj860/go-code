@@ -1,5 +1,24 @@
 # Ad Click Aggregator - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Ad Click Aggregator</b></summary>
+
+![Ad Click Aggregator design](../z_assets/designs/01_ad_click_aggregator/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Ad Click Aggregator</b></summary>
+
+![Ad Click Aggregator solution](../z_assets/designs/01_ad_click_aggregator/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Ad Click Aggregator solution diagram](../z_assets/designs/01_ad_click_aggregator/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

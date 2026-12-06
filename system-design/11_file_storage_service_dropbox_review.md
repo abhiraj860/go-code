@@ -1,5 +1,24 @@
 # File Storage Service - Dropbox - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Dropbox</b></summary>
+
+![Dropbox design](../z_assets/designs/11_file_storage_service_dropbox/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Dropbox</b></summary>
+
+![Dropbox solution](../z_assets/designs/11_file_storage_service_dropbox/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Dropbox solution diagram](../z_assets/designs/11_file_storage_service_dropbox/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

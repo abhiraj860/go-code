@@ -1,5 +1,24 @@
 # URL Shortener - Bitly - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Bitly</b></summary>
+
+![Bitly design](../z_assets/designs/32_url_shortener_bitly/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Bitly</b></summary>
+
+![Bitly solution](../z_assets/designs/32_url_shortener_bitly/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Bitly solution diagram](../z_assets/designs/32_url_shortener_bitly/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

@@ -1,5 +1,24 @@
 # Collaborative Document Editor - Google Docs - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Google Docs</b></summary>
+
+![Google Docs design](../z_assets/designs/04_collaborative_document_editor_google_docs/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Google Docs</b></summary>
+
+![Google Docs solution](../z_assets/designs/04_collaborative_document_editor_google_docs/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Google Docs solution diagram](../z_assets/designs/04_collaborative_document_editor_google_docs/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

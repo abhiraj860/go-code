@@ -1,5 +1,24 @@
 # Fitness Tracking App - Strava - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Strava</b></summary>
+
+![Strava design](../z_assets/designs/12_fitness_tracking_app_strava/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Strava</b></summary>
+
+![Strava solution](../z_assets/designs/12_fitness_tracking_app_strava/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Strava solution diagram](../z_assets/designs/12_fitness_tracking_app_strava/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

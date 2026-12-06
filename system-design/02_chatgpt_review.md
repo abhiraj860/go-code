@@ -1,5 +1,24 @@
 # ChatGPT - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - ChatGPT</b></summary>
+
+![ChatGPT design](../z_assets/designs/02_chatgpt/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - ChatGPT</b></summary>
+
+![ChatGPT solution](../z_assets/designs/02_chatgpt/solution.jpg)
+
+**Diagram (full resolution):**
+
+![ChatGPT solution diagram](../z_assets/designs/02_chatgpt/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

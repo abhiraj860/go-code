@@ -1,5 +1,24 @@
 # Metrics Monitoring Platform - Datadog - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Metrics Monitoring</b></summary>
+
+![Metrics Monitoring design](../z_assets/designs/19_metrics_monitoring_platform_datadog/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Metrics Monitoring</b></summary>
+
+![Metrics Monitoring solution](../z_assets/designs/19_metrics_monitoring_platform_datadog/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Metrics Monitoring solution diagram](../z_assets/designs/19_metrics_monitoring_platform_datadog/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

@@ -1,5 +1,24 @@
 # Distributed Rate Limiter - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Rate Limiter</b></summary>
+
+![Rate Limiter design](../z_assets/designs/08_distributed_rate_limiter/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Rate Limiter</b></summary>
+
+![Rate Limiter solution](../z_assets/designs/08_distributed_rate_limiter/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Rate Limiter solution diagram](../z_assets/designs/08_distributed_rate_limiter/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

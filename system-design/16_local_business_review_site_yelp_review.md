@@ -1,5 +1,24 @@
 # Local Business Review Site - Yelp - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Design diagram - Yelp</b></summary>
+
+![Yelp design](../z_assets/designs/16_local_business_review_site_yelp/design.jpg)
+
+</details>
+<details>
+<summary><b>Solution - Yelp</b></summary>
+
+![Yelp solution](../z_assets/designs/16_local_business_review_site_yelp/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Yelp solution diagram](../z_assets/designs/16_local_business_review_site_yelp/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements

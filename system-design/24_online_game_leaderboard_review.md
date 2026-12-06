@@ -1,5 +1,18 @@
 # Online Game Leaderboard - Review
 
+<!-- design-diagrams:start -->
+<details>
+<summary><b>Solution - Game Leaderboard</b></summary>
+
+![Game Leaderboard solution](../z_assets/designs/24_online_game_leaderboard/solution.jpg)
+
+**Diagram (full resolution):**
+
+![Game Leaderboard solution diagram](../z_assets/designs/24_online_game_leaderboard/solution-diagram.jpg)
+
+</details>
+<!-- design-diagrams:end -->
+
 ## Questions
 
 ### Requirements
