@@ -1,34 +1,34 @@
-# chain_of_responsibility
+# composite
 from abc import ABC, abstractmethod
 
-class Handle(ABC):
-    def __init__(self):
-        self.next = None
-
-    def set_next(self, handler):
-        self.next = handler
-        return handler
-    
+class Node(ABC):
     @abstractmethod
-    def handle(self):...
+    def size(self):...
     
-    def pass_on(self, amount):
-        if self.next:
-            self.next.handle(amount)
-        elif amount > 0:
-            print(f"{amount} cannot be handled")
-    
-class NoteHandler(Handle):
-    def __init__(self, note):
-        self.note = note
-        super().__init__()
+class File(Node):
+    def __init__(self, size):
+        self._size = size
         
-    def handle(self, amount):
-        count, remain = divmod(amount, self.note)
-        if count:
-            print(f"{self.note} X {count}")
-        self.pass_on(remain)
-            
-h = NoteHandler(500)
-h.set_next(NoteHandler(200)).set_next(NoteHandler(100))
-h.handle(1800)
+    def size(self):
+        return self._size
+    
+class Directory(Node):
+    def __init__(self):
+        self._children:dict[str, Node] = {}
+        
+    def add(self, name, node):
+        self._children[name] = node
+
+    def remove(self, name):
+        self._children.pop(name, None)
+        
+    def size(self):
+        return sum([v.size() for v in self._children.values()])
+    
+root = Directory()
+docs = Directory()
+docs.add("File1", File(10))
+docs.add("File2", File(20))
+root.add("docs", docs)
+root.add("File3", File(5))
+print("total:", root.size())
