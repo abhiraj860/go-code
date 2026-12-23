@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - WhatsApp</b></summary>
 
-![WhatsApp design](../z_assets/designs/18_messaging_app_whatsapp/design.jpg)
+![WhatsApp design](../z_lib/z_assets/designs/18_messaging_app_whatsapp/design.jpg)
 
-![WhatsApp solution](../z_assets/designs/18_messaging_app_whatsapp/solution.jpg)
+![WhatsApp solution](../z_lib/z_assets/designs/18_messaging_app_whatsapp/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

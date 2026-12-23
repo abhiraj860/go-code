@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Uber</b></summary>
 
-![Uber design](../z_assets/designs/29_ride_sharing_service_uber/design.jpg)
+![Uber design](../z_lib/z_assets/designs/29_ride_sharing_service_uber/design.jpg)
 
-![Uber solution](../z_assets/designs/29_ride_sharing_service_uber/solution.jpg)
+![Uber solution](../z_lib/z_assets/designs/29_ride_sharing_service_uber/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

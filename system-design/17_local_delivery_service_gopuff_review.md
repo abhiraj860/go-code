@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Local Delivery Service</b></summary>
 
-![Local Delivery Service design](../z_assets/designs/17_local_delivery_service_gopuff/design.jpg)
+![Local Delivery Service design](../z_lib/z_assets/designs/17_local_delivery_service_gopuff/design.jpg)
 
-![Local Delivery Service solution](../z_assets/designs/17_local_delivery_service_gopuff/solution.jpg)
+![Local Delivery Service solution](../z_lib/z_assets/designs/17_local_delivery_service_gopuff/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

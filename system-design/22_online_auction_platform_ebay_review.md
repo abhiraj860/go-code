@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Online Auction</b></summary>
 
-![Online Auction design](../z_assets/designs/22_online_auction_platform_ebay/design.jpg)
+![Online Auction design](../z_lib/z_assets/designs/22_online_auction_platform_ebay/design.jpg)
 
-![Online Auction solution](../z_assets/designs/22_online_auction_platform_ebay/solution.jpg)
+![Online Auction solution](../z_lib/z_assets/designs/22_online_auction_platform_ebay/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

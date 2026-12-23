@@ -4,7 +4,7 @@
 <details>
 <summary><b>Diagram Solution - Food Review App</b></summary>
 
-![Food Review App solution](../z_assets/designs/13_food_review_app/solution.jpg)
+![Food Review App solution](../z_lib/z_assets/designs/13_food_review_app/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

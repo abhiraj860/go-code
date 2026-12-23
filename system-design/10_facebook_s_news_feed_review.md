@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - FB News Feed</b></summary>
 
-![FB News Feed design](../z_assets/designs/10_facebook_s_news_feed/design.jpg)
+![FB News Feed design](../z_lib/z_assets/designs/10_facebook_s_news_feed/design.jpg)
 
-![FB News Feed solution](../z_assets/designs/10_facebook_s_news_feed/solution.jpg)
+![FB News Feed solution](../z_lib/z_assets/designs/10_facebook_s_news_feed/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

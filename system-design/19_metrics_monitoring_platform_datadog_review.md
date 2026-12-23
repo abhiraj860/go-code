@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Metrics Monitoring</b></summary>
 
-![Metrics Monitoring design](../z_assets/designs/19_metrics_monitoring_platform_datadog/design.jpg)
+![Metrics Monitoring design](../z_lib/z_assets/designs/19_metrics_monitoring_platform_datadog/design.jpg)
 
-![Metrics Monitoring solution](../z_assets/designs/19_metrics_monitoring_platform_datadog/solution.jpg)
+![Metrics Monitoring solution](../z_lib/z_assets/designs/19_metrics_monitoring_platform_datadog/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

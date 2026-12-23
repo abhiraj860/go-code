@@ -4,7 +4,7 @@
 <details>
 <summary><b>Diagram Solution - Online Chess</b></summary>
 
-![Online Chess solution](../z_assets/designs/23_online_chess_platform/solution.jpg)
+![Online Chess solution](../z_lib/z_assets/designs/23_online_chess_platform/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

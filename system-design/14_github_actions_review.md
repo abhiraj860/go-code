@@ -4,7 +4,7 @@
 <details>
 <summary><b>Diagram Solution - GitHub Actions</b></summary>
 
-![GitHub Actions solution](../z_assets/designs/14_github_actions/solution.jpg)
+![GitHub Actions solution](../z_lib/z_assets/designs/14_github_actions/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - ChatGPT</b></summary>
 
-![ChatGPT design](../z_assets/designs/02_chatgpt/design.jpg)
+![ChatGPT design](../z_lib/z_assets/designs/02_chatgpt/design.jpg)
 
-![ChatGPT solution](../z_assets/designs/02_chatgpt/solution.jpg)
+![ChatGPT solution](../z_lib/z_assets/designs/02_chatgpt/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

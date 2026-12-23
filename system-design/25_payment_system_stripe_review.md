@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Payment System</b></summary>
 
-![Payment System design](../z_assets/designs/25_payment_system_stripe/design.jpg)
+![Payment System design](../z_lib/z_assets/designs/25_payment_system_stripe/design.jpg)
 
-![Payment System solution](../z_assets/designs/25_payment_system_stripe/solution.jpg)
+![Payment System solution](../z_lib/z_assets/designs/25_payment_system_stripe/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

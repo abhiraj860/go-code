@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Job Scheduler</b></summary>
 
-![Job Scheduler design](../z_assets/designs/07_distributed_job_scheduler_airflow/design.jpg)
+![Job Scheduler design](../z_lib/z_assets/designs/07_distributed_job_scheduler_airflow/design.jpg)
 
-![Job Scheduler solution](../z_assets/designs/07_distributed_job_scheduler_airflow/solution.jpg)
+![Job Scheduler solution](../z_lib/z_assets/designs/07_distributed_job_scheduler_airflow/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

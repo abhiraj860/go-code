@@ -4,7 +4,7 @@
 <details>
 <summary><b>Diagram Solution - Notification System</b></summary>
 
-![Notification System solution](../z_assets/designs/21_notification_system/solution.jpg)
+![Notification System solution](../z_lib/z_assets/designs/21_notification_system/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

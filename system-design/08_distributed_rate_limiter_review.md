@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Rate Limiter</b></summary>
 
-![Rate Limiter design](../z_assets/designs/08_distributed_rate_limiter/design.jpg)
+![Rate Limiter design](../z_lib/z_assets/designs/08_distributed_rate_limiter/design.jpg)
 
-![Rate Limiter solution](../z_assets/designs/08_distributed_rate_limiter/solution.jpg)
+![Rate Limiter solution](../z_lib/z_assets/designs/08_distributed_rate_limiter/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

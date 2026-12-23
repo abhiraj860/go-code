@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - YouTube</b></summary>
 
-![YouTube design](../z_assets/designs/33_video_streaming_platform_youtube/design.jpg)
+![YouTube design](../z_lib/z_assets/designs/33_video_streaming_platform_youtube/design.jpg)
 
-![YouTube solution](../z_assets/designs/33_video_streaming_platform_youtube/solution.jpg)
+![YouTube solution](../z_lib/z_assets/designs/33_video_streaming_platform_youtube/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

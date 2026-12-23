@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Ticketmaster</b></summary>
 
-![Ticketmaster design](../z_assets/designs/31_ticket_booking_site_ticketmaster/design.jpg)
+![Ticketmaster design](../z_lib/z_assets/designs/31_ticket_booking_site_ticketmaster/design.jpg)
 
-![Ticketmaster solution](../z_assets/designs/31_ticket_booking_site_ticketmaster/solution.jpg)
+![Ticketmaster solution](../z_lib/z_assets/designs/31_ticket_booking_site_ticketmaster/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

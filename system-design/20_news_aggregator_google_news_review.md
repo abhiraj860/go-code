@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - News Aggregator</b></summary>
 
-![News Aggregator design](../z_assets/designs/20_news_aggregator_google_news/design.jpg)
+![News Aggregator design](../z_lib/z_assets/designs/20_news_aggregator_google_news/design.jpg)
 
-![News Aggregator solution](../z_assets/designs/20_news_aggregator_google_news/solution.jpg)
+![News Aggregator solution](../z_lib/z_assets/designs/20_news_aggregator_google_news/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

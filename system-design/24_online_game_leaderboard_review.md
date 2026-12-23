@@ -4,7 +4,7 @@
 <details>
 <summary><b>Diagram Solution - Game Leaderboard</b></summary>
 
-![Game Leaderboard solution](../z_assets/designs/24_online_game_leaderboard/solution.jpg)
+![Game Leaderboard solution](../z_lib/z_assets/designs/24_online_game_leaderboard/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

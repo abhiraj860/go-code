@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Yelp</b></summary>
 
-![Yelp design](../z_assets/designs/16_local_business_review_site_yelp/design.jpg)
+![Yelp design](../z_lib/z_assets/designs/16_local_business_review_site_yelp/design.jpg)
 
-![Yelp solution](../z_assets/designs/16_local_business_review_site_yelp/solution.jpg)
+![Yelp solution](../z_lib/z_assets/designs/16_local_business_review_site_yelp/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - YouTube Top K</b></summary>
 
-![YouTube Top K design](../z_assets/designs/35_youtube_s_top_k_videos_feature/design.jpg)
+![YouTube Top K design](../z_lib/z_assets/designs/35_youtube_s_top_k_videos_feature/design.jpg)
 
-![YouTube Top K solution](../z_assets/designs/35_youtube_s_top_k_videos_feature/solution.jpg)
+![YouTube Top K solution](../z_lib/z_assets/designs/35_youtube_s_top_k_videos_feature/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Tinder</b></summary>
 
-![Tinder design](../z_assets/designs/05_dating_app_tinder/design.jpg)
+![Tinder design](../z_lib/z_assets/designs/05_dating_app_tinder/design.jpg)
 
-![Tinder solution](../z_assets/designs/05_dating_app_tinder/solution.jpg)
+![Tinder solution](../z_lib/z_assets/designs/05_dating_app_tinder/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

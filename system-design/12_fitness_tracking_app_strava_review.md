@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Strava</b></summary>
 
-![Strava design](../z_assets/designs/12_fitness_tracking_app_strava/design.jpg)
+![Strava design](../z_lib/z_assets/designs/12_fitness_tracking_app_strava/design.jpg)
 
-![Strava solution](../z_assets/designs/12_fitness_tracking_app_strava/solution.jpg)
+![Strava solution](../z_lib/z_assets/designs/12_fitness_tracking_app_strava/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

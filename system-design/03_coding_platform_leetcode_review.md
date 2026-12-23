@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - LeetCode</b></summary>
 
-![LeetCode design](../z_assets/designs/03_coding_platform_leetcode/design.jpg)
+![LeetCode design](../z_lib/z_assets/designs/03_coding_platform_leetcode/design.jpg)
 
-![LeetCode solution](../z_assets/designs/03_coding_platform_leetcode/solution.jpg)
+![LeetCode solution](../z_lib/z_assets/designs/03_coding_platform_leetcode/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

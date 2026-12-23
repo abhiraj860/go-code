@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Price Tracking Service</b></summary>
 
-![Price Tracking Service design](../z_assets/designs/28_price_tracking_service_camelcamelcamel/design.jpg)
+![Price Tracking Service design](../z_lib/z_assets/designs/28_price_tracking_service_camelcamelcamel/design.jpg)
 
-![Price Tracking Service solution](../z_assets/designs/28_price_tracking_service_camelcamelcamel/solution.jpg)
+![Price Tracking Service solution](../z_lib/z_assets/designs/28_price_tracking_service_camelcamelcamel/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

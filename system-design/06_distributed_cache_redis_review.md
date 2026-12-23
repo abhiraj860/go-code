@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Distributed Cache</b></summary>
 
-![Distributed Cache design](../z_assets/designs/06_distributed_cache_redis/design.jpg)
+![Distributed Cache design](../z_lib/z_assets/designs/06_distributed_cache_redis/design.jpg)
 
-![Distributed Cache solution](../z_assets/designs/06_distributed_cache_redis/solution.jpg)
+![Distributed Cache solution](../z_lib/z_assets/designs/06_distributed_cache_redis/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

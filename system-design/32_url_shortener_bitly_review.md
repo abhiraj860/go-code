@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Bitly</b></summary>
 
-![Bitly design](../z_assets/designs/32_url_shortener_bitly/design.jpg)
+![Bitly design](../z_lib/z_assets/designs/32_url_shortener_bitly/design.jpg)
 
-![Bitly solution](../z_assets/designs/32_url_shortener_bitly/solution.jpg)
+![Bitly solution](../z_lib/z_assets/designs/32_url_shortener_bitly/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

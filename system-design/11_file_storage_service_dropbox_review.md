@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Dropbox</b></summary>
 
-![Dropbox design](../z_assets/designs/11_file_storage_service_dropbox/design.jpg)
+![Dropbox design](../z_lib/z_assets/designs/11_file_storage_service_dropbox/design.jpg)
 
-![Dropbox solution](../z_assets/designs/11_file_storage_service_dropbox/solution.jpg)
+![Dropbox solution](../z_lib/z_assets/designs/11_file_storage_service_dropbox/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

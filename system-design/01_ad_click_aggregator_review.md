@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Ad Click Aggregator</b></summary>
 
-![Ad Click Aggregator design](../z_assets/designs/01_ad_click_aggregator/design.jpg)
+![Ad Click Aggregator design](../z_lib/z_assets/designs/01_ad_click_aggregator/design.jpg)
 
-![Ad Click Aggregator solution](../z_assets/designs/01_ad_click_aggregator/solution.jpg)
+![Ad Click Aggregator solution](../z_lib/z_assets/designs/01_ad_click_aggregator/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

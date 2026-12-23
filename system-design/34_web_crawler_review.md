@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Web Crawler</b></summary>
 
-![Web Crawler design](../z_assets/designs/34_web_crawler/design.jpg)
+![Web Crawler design](../z_lib/z_assets/designs/34_web_crawler/design.jpg)
 
-![Web Crawler solution](../z_assets/designs/34_web_crawler/solution.jpg)
+![Web Crawler solution](../z_lib/z_assets/designs/34_web_crawler/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

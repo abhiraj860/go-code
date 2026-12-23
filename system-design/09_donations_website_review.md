@@ -4,7 +4,7 @@
 <details>
 <summary><b>Diagram Solution - Donations Website</b></summary>
 
-![Donations Website solution](../z_assets/designs/09_donations_website/solution.jpg)
+![Donations Website solution](../z_lib/z_assets/designs/09_donations_website/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

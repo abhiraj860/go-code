@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Instagram</b></summary>
 
-![Instagram design](../z_assets/designs/26_photo_sharing_app_instagram/design.jpg)
+![Instagram design](../z_lib/z_assets/designs/26_photo_sharing_app_instagram/design.jpg)
 
-![Instagram solution](../z_assets/designs/26_photo_sharing_app_instagram/solution.jpg)
+![Instagram solution](../z_lib/z_assets/designs/26_photo_sharing_app_instagram/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

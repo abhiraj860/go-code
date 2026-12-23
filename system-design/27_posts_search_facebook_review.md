@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - FB Post Search</b></summary>
 
-![FB Post Search design](../z_assets/designs/27_posts_search_facebook/design.jpg)
+![FB Post Search design](../z_lib/z_assets/designs/27_posts_search_facebook/design.jpg)
 
-![FB Post Search solution](../z_assets/designs/27_posts_search_facebook/solution.jpg)
+![FB Post Search solution](../z_lib/z_assets/designs/27_posts_search_facebook/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

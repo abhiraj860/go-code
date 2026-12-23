@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Google Docs</b></summary>
 
-![Google Docs design](../z_assets/designs/04_collaborative_document_editor_google_docs/design.jpg)
+![Google Docs design](../z_lib/z_assets/designs/04_collaborative_document_editor_google_docs/design.jpg)
 
-![Google Docs solution](../z_assets/designs/04_collaborative_document_editor_google_docs/solution.jpg)
+![Google Docs solution](../z_lib/z_assets/designs/04_collaborative_document_editor_google_docs/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

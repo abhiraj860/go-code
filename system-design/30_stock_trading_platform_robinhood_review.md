@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - Robinhood</b></summary>
 
-![Robinhood design](../z_assets/designs/30_stock_trading_platform_robinhood/design.jpg)
+![Robinhood design](../z_lib/z_assets/designs/30_stock_trading_platform_robinhood/design.jpg)
 
-![Robinhood solution](../z_assets/designs/30_stock_trading_platform_robinhood/solution.jpg)
+![Robinhood solution](../z_lib/z_assets/designs/30_stock_trading_platform_robinhood/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->

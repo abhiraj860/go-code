@@ -4,9 +4,9 @@
 <details>
 <summary><b>Diagram Solution - FB Live Comments</b></summary>
 
-![FB Live Comments design](../z_assets/designs/15_live_comments_system_facebook/design.jpg)
+![FB Live Comments design](../z_lib/z_assets/designs/15_live_comments_system_facebook/design.jpg)
 
-![FB Live Comments solution](../z_assets/designs/15_live_comments_system_facebook/solution.jpg)
+![FB Live Comments solution](../z_lib/z_assets/designs/15_live_comments_system_facebook/solution.jpg)
 
 </details>
 <!-- design-diagrams:end -->
